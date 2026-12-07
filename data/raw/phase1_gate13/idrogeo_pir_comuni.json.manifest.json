@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:12:49.599415Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_idrogeo_pir_comuni_indicators",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "reference_period": "2021-2024",
+  "sha256": "0a970c13712fb19f18a5d1ff3a0d09224c9f071d836b6c82d4a7cb21f43eaf93",
+  "source_id": "HAZ_FLUVIAL_IDROGEO",
+  "transformations": [],
+  "url": "https://idrogeo.isprambiente.it/api/pir/comuni",
+  "version": "2026-12-07"
+}

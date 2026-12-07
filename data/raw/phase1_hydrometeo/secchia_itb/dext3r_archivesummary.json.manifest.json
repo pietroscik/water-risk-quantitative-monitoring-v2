@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:09:25.510196Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "arpae_dext3r_archivesummary_catalog",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_ARPAE_Emilia_Romagna",
+  "reference_period": "1950-2026",
+  "sha256": "9a24a4c9e1e8f59cff252413d869f7faa8af3bba108dc164fdbe7fb5005534ec",
+  "source_id": "HAZ_HYDRO_ARPA_ISPRA",
+  "transformations": [],
+  "url": "https://simc.arpae.it/meteozen/rt_data/archivesummary",
+  "version": "2026-12-07"
+}

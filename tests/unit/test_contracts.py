@@ -32,12 +32,15 @@ from water_risk.contracts import (
     assert_drivers_validated_for_aggregation,
     assert_extensive_conservation,
     assert_intensive_bounds_preserved,
+    decompose_cumulative_flood_to_mutually_exclusive_shares,
     evaluate_maup_sensitivity,
     propagate_epistemic_class,
     validate_crosswalk_physical_support,
     validate_crosswalk_weights,
+    validate_cumulative_flood_hazard_hierarchy,
     validate_geographic_hierarchy_relations,
     validate_mutually_exclusive_hazard_shares,
+    validate_mutually_exclusive_landslide_areas,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -446,3 +449,43 @@ def test_hydrometeo_admissibility_separates_precipitation_and_discharge_beyond_2
     ok_d, reasons_d = good_disch.evaluate_admissibility(disch_crit)
     assert ok_d is True
     assert reasons_d == []
+
+
+def test_cumulative_flood_hierarchy_decomposition_and_separate_landslide_validation() -> None:
+    # Real Carpi (036005) IdroGEO values: cumulative P3 <= P2 <= P1 with slight boundary vintage excess
+    cum = validate_cumulative_flood_hazard_hierarchy(
+        p3_area=12.76, p2_area=131.573, p1_area=131.573, total_area=131.538
+    )
+    assert math.isclose(cum.boundary_vintage_excess, 0.035, abs_tol=1e-6)
+
+    # Non-monotonic raw flood areas (P3 > P2) must fail
+    with pytest.raises(CrosswalkConservationError):
+        validate_cumulative_flood_hazard_hierarchy(
+            p3_area=20.0, p2_area=10.0, p1_area=30.0, total_area=100.0
+        )
+
+    # Explicit transformation decomposes cumulative areas into disjoint mutually exclusive shares
+    decomposed = decompose_cumulative_flood_to_mutually_exclusive_shares(
+        p3_area=12.76, p2_area=131.573, p1_area=131.573, total_area=131.538
+    )
+    assert math.isclose(
+        decomposed.p3_share
+        + decomposed.p2_only_share
+        + decomposed.p1_only_share
+        + decomposed.unclassified_share,
+        1.0,
+        abs_tol=1e-9,
+    )
+    assert math.isclose(decomposed.p1_only_share, 0.0, abs_tol=1e-9)
+
+    # Landslides (Siena 052032) are natively mutually exclusive and validated separately
+    unclass_fr = validate_mutually_exclusive_landslide_areas(
+        p4_area=1.397, p3_area=7.344, p2_area=20.887, p1_area=69.355, aa_area=0.0, total_area=118.506
+    )
+    assert 0.15 < unclass_fr < 0.18
+
+    # Overlapping landslide sum > total_area must fail
+    with pytest.raises(CrosswalkConservationError):
+        validate_mutually_exclusive_landslide_areas(
+            p4_area=40.0, p3_area=40.0, p2_area=40.0, p1_area=0.0, aa_area=0.0, total_area=100.0
+        )

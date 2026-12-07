@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:13:23.203767Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "istat_sdmx_22_289_popres_pilot_part3",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_ISTAT",
+  "reference_period": "2021-2025",
+  "sha256": "42f03c3bc1206089c3c7cdda4ddcab652fc013033f5d543baf8320d8b3dd0bc7",
+  "source_id": "EXP_ISTAT_CENSUS_ACCOUNTS",
+  "transformations": [],
+  "url": "https://esploradati.istat.it/SDMXWS/rest/data/22_289/A.036042+036044+046010+046035+046037+051005+051025+051026+052001+052002+052003+052004+052005+052006+052007+052008+052009+052010+052013+052015+052016+052017+052018+052019+052021.JAN.9.TOTAL.99?startPeriod=2021&endPeriod=2025",
+  "version": "2026-12-07"
+}

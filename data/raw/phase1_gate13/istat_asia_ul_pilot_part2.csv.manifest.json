@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:13:19.227180Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "istat_sdmx_183_285_asia_ul_pilot_part2",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_ISTAT",
+  "reference_period": "2021-2024",
+  "sha256": "82be2f77375369243e20056d3b005ad37a58e5c58cbbf9d9162aacc799fc63c2",
+  "source_id": "EXP_ISTAT_ASIA",
+  "transformations": [],
+  "url": "https://esploradati.istat.it/SDMXWS/rest/data/183_285/A.035045+035046+036001+036002+036003+036005+036009+036010+036013+036015+036016+036018+036019+036023+036025+036028+036029+036030+036031+036032+036033+036035+036038+036039+036040..0010.TOTAL?startPeriod=2021&endPeriod=2024",
+  "version": "2026-12-07"
+}

@@ -5,7 +5,7 @@ from __future__ import annotations
 import ssl
 import urllib.error
 import urllib.request
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -85,6 +85,7 @@ def download_official_dataset(
     known_sources: Iterable[str],
     timeout_s: int = DEFAULT_TIMEOUT_S,
     allow_html: bool = False,
+    extra_headers: Mapping[str, str] | None = None,
 ) -> tuple[Path, Path, DatasetProvenance]:
     """Download an official dataset atomically into data/raw/ and write its SHA-256 manifest.
 
@@ -97,7 +98,10 @@ def download_official_dataset(
             f"Refusing download for unregistered source_id '{source_id}'."
         )
 
-    req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_USER_AGENT})
+    headers = {"User-Agent": DEFAULT_USER_AGENT}
+    if extra_headers:
+        headers.update(extra_headers)
+    req = urllib.request.Request(url, headers=headers)
     ctx = ssl.create_default_context()
     try:
         with urllib.request.urlopen(req, timeout=timeout_s, context=ctx) as resp:

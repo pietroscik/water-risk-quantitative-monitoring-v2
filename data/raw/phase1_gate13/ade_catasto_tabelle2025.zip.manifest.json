@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:13:32.186646Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ade_statistiche_catastali_tabelle2025",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "AdE_Attribution_Administrative_Cadastral_Stock_Only",
+  "reference_period": "2025",
+  "sha256": "f10f9a14688bbab1ce9824bd3be04188031d4bf18309f4b9b4a94f7d047fe187",
+  "source_id": "EXP_ADE_CATASTO_2025",
+  "transformations": [],
+  "url": "https://www.agenziaentrate.gov.it/portale/documents/d/guest/tabelle2025",
+  "version": "2025"
+}

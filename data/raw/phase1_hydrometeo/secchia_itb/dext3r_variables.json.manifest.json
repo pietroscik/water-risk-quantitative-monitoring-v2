@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:09:23.805649Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "arpae_dext3r_variables_catalog",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_ARPAE_Emilia_Romagna",
+  "reference_period": "2026",
+  "sha256": "7cda8c12c996bc7e1ae196d48cf578eb3fe3418da9a3fbc42b7f090546fcd532",
+  "source_id": "HAZ_METEO_SCIA_ARPA",
+  "transformations": [],
+  "url": "https://simc.arpae.it/meteozen/rt_data/variables",
+  "version": "2026-12-07"
+}

@@ -883,6 +883,145 @@ def validate_mutually_exclusive_hazard_shares(
 
 
 @dataclass(frozen=True)
+class CumulativeFloodHazardAreas:
+    """Validated raw nested/cumulative flood hazard areas (P3 subset P2 subset P1)."""
+
+    p3_area: float
+    p2_area: float
+    p1_area: float
+    total_area: float
+    boundary_vintage_excess: float
+
+
+@dataclass(frozen=True)
+class MutuallyExclusiveFloodShares:
+    """Post-decomposition mutually exclusive flood shares derived from nested P3 <= P2 <= P1."""
+
+    p3_share: float
+    p2_only_share: float
+    p1_only_share: float
+    unclassified_share: float
+    priority_rule: str
+    normalization_area: float
+    boundary_vintage_excess: float
+
+
+def validate_cumulative_flood_hazard_hierarchy(
+    p3_area: float,
+    p2_area: float,
+    p1_area: float,
+    total_area: float,
+    *,
+    area_tolerance: float = 1e-3,
+) -> CumulativeFloodHazardAreas:
+    """Validate raw nested/cumulative hydraulic flood areas (P3 subset P2 subset P1).
+
+    Does NOT impose mutual exclusivity on raw P3/P2/P1 areas (which are cumulative in ISPRA IdroGEO).
+    Records any boundary-vintage excess `max(0, P1 - total_area)` explicitly instead of hiding it.
+    """
+    for label, val in (
+        ("P3", p3_area),
+        ("P2", p2_area),
+        ("P1", p1_area),
+        ("total_area", total_area),
+    ):
+        if not math.isfinite(val) or val < 0.0:
+            raise CrosswalkConservationError(
+                f"Invalid flood hazard area for {label}: {val} (must be finite and >= 0)."
+            )
+    if total_area <= 0.0:
+        raise CrosswalkConservationError("total_area must be strictly positive.")
+    if p3_area > p2_area + area_tolerance or p2_area > p1_area + area_tolerance:
+        raise CrosswalkConservationError(
+            f"Cumulative flood nesting violated (expected P3 <= P2 <= P1): "
+            f"P3={p3_area}, P2={p2_area}, P1={p1_area}."
+        )
+    return CumulativeFloodHazardAreas(
+        p3_area=p3_area,
+        p2_area=p2_area,
+        p1_area=p1_area,
+        total_area=total_area,
+        boundary_vintage_excess=max(0.0, p1_area - total_area),
+    )
+
+
+def decompose_cumulative_flood_to_mutually_exclusive_shares(
+    p3_area: float,
+    p2_area: float,
+    p1_area: float,
+    total_area: float,
+    *,
+    priority_rule: str = "P3 > P2 > P1",
+    area_tolerance: float = 1e-3,
+) -> MutuallyExclusiveFloodShares:
+    """Transform validated cumulative flood areas (P3 <= P2 <= P1) into disjoint territorial shares.
+
+    Step 1: validate raw cumulative nesting (`validate_cumulative_flood_hazard_hierarchy`).
+    Step 2: decompose into disjoint increments (`P3`, `P2 - P3`, `P1 - P2`).
+    Step 3: validate post-decomposition shares via `validate_mutually_exclusive_hazard_shares`.
+    """
+    cum = validate_cumulative_flood_hazard_hierarchy(
+        p3_area, p2_area, p1_area, total_area, area_tolerance=area_tolerance
+    )
+    denom = max(cum.total_area, cum.p1_area)
+    p3_only = min(cum.p3_area, denom)
+    p2_only = max(0.0, min(cum.p2_area, denom) - p3_only)
+    p1_only = max(0.0, min(cum.p1_area, denom) - (p3_only + p2_only))
+
+    p3_s = p3_only / denom
+    p2_s = p2_only / denom
+    p1_s = p1_only / denom
+    unclassified = validate_mutually_exclusive_hazard_shares(
+        p3_s,
+        p2_s,
+        p1_s,
+        stage=HazardClassificationStage.MUTUALLY_EXCLUSIVE_CLASSIFIED,
+        priority_rule=priority_rule,
+    )
+    return MutuallyExclusiveFloodShares(
+        p3_share=p3_s,
+        p2_only_share=p2_s,
+        p1_only_share=p1_s,
+        unclassified_share=unclassified,
+        priority_rule=priority_rule,
+        normalization_area=denom,
+        boundary_vintage_excess=cum.boundary_vintage_excess,
+    )
+
+
+def validate_mutually_exclusive_landslide_areas(
+    p4_area: float,
+    p3_area: float,
+    p2_area: float,
+    p1_area: float,
+    aa_area: float,
+    total_area: float,
+    *,
+    tolerance_ratio: float = 0.01,
+) -> float:
+    """Validate natively mutually exclusive ISPRA IdroGEO landslide hazard areas (P4/P3/P2/P1/AA).
+
+    Kept strictly separate from hydraulic flood classes (which are cumulative). Returns the
+    unclassified (non-landslide) area share in [0, 1].
+    """
+    if not math.isfinite(total_area) or total_area <= 0.0:
+        raise CrosswalkConservationError("total_area must be finite and strictly positive.")
+    parts = {"P4": p4_area, "P3": p3_area, "P2": p2_area, "P1": p1_area, "AA": aa_area}
+    for label, val in parts.items():
+        if not math.isfinite(val) or val < 0.0:
+            raise CrosswalkConservationError(
+                f"Invalid landslide area for {label}: {val} (must be finite and >= 0)."
+            )
+    total_landslide = sum(parts.values())
+    if total_landslide > total_area * (1.0 + tolerance_ratio):
+        raise CrosswalkConservationError(
+            f"Landslide mutually exclusive classes exceed total_area: "
+            f"sum={total_landslide:.3f} > total_area={total_area:.3f}."
+        )
+    return max(0.0, 1.0 - min(1.0, total_landslide / total_area))
+
+
+@dataclass(frozen=True)
 class MaupSensitivityReport:
     """Quantifies MAUP sensitivity explicitly distinguishing scale, zoning, and weighting effects."""
 
