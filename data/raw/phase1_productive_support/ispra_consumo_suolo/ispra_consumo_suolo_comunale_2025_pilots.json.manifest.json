@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T20:50:35.810568Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_consumo_suolo_comunale_2025_pilot_98_laus",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_ISPRA_SNPA",
+  "reference_period": "2006-2024_edition_2025",
+  "sha256": "9be51eb77b6cd98c894e8b02e08a6c33e8b94eba3d5201eddf1f32370a238c1c",
+  "source_id": "VULN_CLC_ISPRA_LAND",
+  "transformations": [],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/sina_consumo_suolo/Statistiche_consumo_suolo_2025/MapServer/1/query",
+  "version": "2025_RDN"
+}

@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T20:51:24.745290Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_sc_laea_2022_class111_buildings_10m_ombrone_strip2",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_ISPRA_SINA",
+  "reference_period": "2022_v4_1_class_111_only",
+  "sha256": "372d95b157909aaef10cb97bd9c06d19ecaa581b2d9ef1cd1f629b7d3d2fc4ac",
+  "source_id": "VULN_CLC_ISPRA_LAND",
+  "transformations": [],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/sina_raster/SC_LAEA_2022_v4_1_111_new/ImageServer/exportImage?bbox=4400990%2C2229570%2C4474670%2C2266870&bboxSR=3035&imageSR=3035&size=7368%2C3730&format=tiff&pixelType=U8&noData=0&interpolation=RSP_NearestNeighbor&f=image",
+  "version": "2022_v4_1_111"
+}

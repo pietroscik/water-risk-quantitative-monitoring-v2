@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T20:50:28.701954Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_corine_land_cover_2018_l3_secchia",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_ISPRA_Copernicus_CLC",
+  "reference_period": "2018",
+  "sha256": "fb94d1b87dcae251e0afc68de661b8b6b7245c698c3bccc463f61f4056eb5527",
+  "source_id": "VULN_CLC_ISPRA_LAND",
+  "transformations": [],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/corine_land_cover/CorineLandCover/MapServer/5/query",
+  "version": "CLC2018_L3"
+}

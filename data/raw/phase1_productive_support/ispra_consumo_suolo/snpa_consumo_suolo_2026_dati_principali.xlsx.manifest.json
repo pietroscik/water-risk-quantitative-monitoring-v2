@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T20:50:36.659065Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "snpa_ispra_consumo_suolo_2026_dati_principali",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_ISPRA_SNPA",
+  "reference_period": "2006-2025_edition_2026",
+  "sha256": "716e884e4249c6585b0d5d869a2dc76fd1c7bb14205a2e54e8d56e867b8cf3bd",
+  "source_id": "VULN_CLC_ISPRA_LAND",
+  "transformations": [],
+  "url": "https://www.snpambiente.it/wp-content/uploads/2026/10/consumo_suolo_2026_dati_principali-1.xlsx",
+  "version": "2026-10"
+}

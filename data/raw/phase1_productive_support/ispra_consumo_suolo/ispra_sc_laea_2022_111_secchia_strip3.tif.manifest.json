@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T20:51:04.816796Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_sc_laea_2022_class111_buildings_10m_secchia_strip3",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_ISPRA_SINA",
+  "reference_period": "2022_v4_1_class_111_only",
+  "sha256": "855da93a35a247d1b4a9fd9756a0d249b46c83782ad50d4def5dab97cb712d87",
+  "source_id": "VULN_CLC_ISPRA_LAND",
+  "transformations": [],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/sina_raster/SC_LAEA_2022_v4_1_111_new/ImageServer/exportImage?bbox=4335720%2C2417980%2C4401460%2C2427040&bboxSR=3035&imageSR=3035&size=6574%2C906&format=tiff&pixelType=U8&noData=0&interpolation=RSP_NearestNeighbor&f=image",
+  "version": "2022_v4_1_111"
+}
