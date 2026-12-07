@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-07T21:53:35.775160Z",
+  "crs": "EPSG:3035",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_idrogeo_mosaicatura_alluvioni_v5_2020_zip",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "http_last_modified": "Sun, 03 Dec 2023 23:02:08 GMT",
+  "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "local_rel_path": "data/raw/phase1_gate13_vectors/pgra_flood/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "2020_v5.0_DLgs_49_2010",
+  "sha256": "341bd743093e5e409cea561ca372cf1e06616c03d26571aa311be70c1eca714c",
+  "size_bytes": 753540488,
+  "source_id": "HAZ_FLUVIAL_IDROGEO",
+  "title": "Mosaicatura ISPRA (2020) delle aree a pericolosita idraulica - Scenari D. Lgs. 49/2010",
+  "transformations": [],
+  "url": "https://idrogeo.isprambiente.it/opendata/wms/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip",
+  "version": "v.5.0-2020"
+}
