@@ -1,0 +1,23 @@
+{
+  "acquired_at_utc": "2026-12-07T21:11:11Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "pgra_secchia_3domains_derived_v1",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_ARPAE_Emilia_Romagna",
+  "reference_period": "2026_derived_from_arpae_pgra",
+  "sha256": "578cabb50a2ff424af4f54b5569ff92fde2cbb25abbfec4f424e64a6d3dbd22a",
+  "source_id": "HAZ_FLUVIAL_ABD",
+  "transformations": [
+    "derived_file=data/processed/phase1_gate13_derived/pgra_secchia_3domains_v1.gpkg",
+    "size_bytes=2220032",
+    "crs=EPSG:3035",
+    "source_raw_file=data/raw/phase1_gate13_vectors/pgra_flood/arpae_pgra_secchia_bbox.geojson",
+    "source_raw_sha256=d86e55643855f83887a7ad8a11df3ee89346c47d54a3e4686368c5432ae68946",
+    "rule=PGRA_GEOMETRIC_DECOMPOSITION_V1",
+    "domains_kept_autonomous=RP,RSCM,RSP",
+    "RP_and_RSCM=geometric_disjoint_A3_A2_A1",
+    "RSP=P3_and_P2_only_P1_MISSING_NOT_MAPPED_tritorno_-777_sentinel"
+  ],
+  "url": "https://dati.arpae.it/api/explore/v2.1/catalog/datasets/meteo-pericolosita-idraulica-direttiva-alluvioni/exports/geojson?where=in_bbox(geo_shape,44.2,10.2,45.0,11.1)",
+  "version": "PGRA_3DOMAINS_V1"
+}

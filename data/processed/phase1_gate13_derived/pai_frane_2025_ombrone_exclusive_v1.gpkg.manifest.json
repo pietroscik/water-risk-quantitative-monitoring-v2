@@ -1,0 +1,23 @@
+{
+  "acquired_at_utc": "2026-12-07T21:29:24Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_pai_frane_2025_ombrone_exclusive_v1",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "reference_period": "2025_PAI_Landslide_derived_exclusive_v1",
+  "sha256": "e7bf8a924725f28f9df720bd4c9063355798d5e0c3be07cd5909df863d0aaa9d",
+  "source_id": "HAZ_FLUVIAL_IDROGEO",
+  "transformations": [
+    "derived_file=data/processed/phase1_gate13_derived/pai_frane_2025_ombrone_exclusive_v1.gpkg",
+    "size_bytes=237707264",
+    "crs=EPSG:3035",
+    "source_raw_file=data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_ombrone.geojson",
+    "source_raw_sha256=f24af0c8de0a21244672c3bec9c4bfd8b79d8c755e2a332d4fdc0a8fc158682a",
+    "controlled_repair=shapely.make_valid+polygonal_extraction",
+    "rule=PAI_PRECEDENCE_V1",
+    "precedence=P4>P3>P2>P1>AA",
+    "note=project_geometric_normalization_not_original_ispra_classification"
+  ],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/PAI_Frane/Aree_pericolosita_frana_PAI/MapServer/0/query",
+  "version": "PAI_PRECEDENCE_V1"
+}

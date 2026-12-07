@@ -1,0 +1,23 @@
+{
+  "acquired_at_utc": "2026-12-07T21:20:38Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_pai_frane_2025_secchia_exclusive_v1",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "reference_period": "2025_PAI_Landslide_derived_exclusive_v1",
+  "sha256": "bf4e38ca0b3ffe9d824f1032b2c4b9d515eff495261fff7bf5adda2c97fefef1",
+  "source_id": "HAZ_FLUVIAL_IDROGEO",
+  "transformations": [
+    "derived_file=data/processed/phase1_gate13_derived/pai_frane_2025_secchia_exclusive_v1.gpkg",
+    "size_bytes=14405632",
+    "crs=EPSG:3035",
+    "source_raw_file=data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_secchia.geojson",
+    "source_raw_sha256=3ecaa87458a42ea2ed1a234674878025d20de31b290cd97935f17167b1babcda",
+    "controlled_repair=shapely.make_valid+polygonal_extraction",
+    "rule=PAI_PRECEDENCE_V1",
+    "precedence=P4>P3>P2>P1>AA",
+    "note=project_geometric_normalization_not_original_ispra_classification"
+  ],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/PAI_Frane/Aree_pericolosita_frana_PAI/MapServer/0/query",
+  "version": "PAI_PRECEDENCE_V1"
+}
