@@ -233,6 +233,13 @@ def _audit_ombrone_sir() -> dict[str, Any]:
         if not meta_files
         else "EXECUTED_FULL",
         "basin": "Ombrone Grossetano a Sasso d'Ombrone (ITC)",
+        "gate12_three_tier_status": {
+            "ACQUISITION_COMPLETE": True,
+            "SERIES_QUALITY_AUDITED": True,
+            "STATION_METADATA_VALIDATED": bool(meta_files),
+            "individual_promotion_eligible": False,
+            "independent_from_other_pilot_basin": True,
+        },
         "reference_window": f"{WINDOW_START.isoformat()}..{WINDOW_END.isoformat()}",
         "unit_homogeneity": {k: sorted(v) for k, v in units_seen.items()},
         "rain_gauges_total": len(rain_files),
@@ -268,6 +275,13 @@ def _audit_secchia_dext3r(*, register_manifests: bool) -> dict[str, Any]:
             "data_status": "NOT_ACQUIRED_RAW_ABSENT",
             "expected_directory": str(DEXT3R_DIR.relative_to(REPO_ROOT)).replace("\\", "/"),
             "basin": "Secchia (ITB)",
+            "gate12_three_tier_status": {
+                "ACQUISITION_COMPLETE": False,
+                "SERIES_QUALITY_AUDITED": False,
+                "STATION_METADATA_VALIDATED": False,
+                "individual_promotion_eligible": False,
+                "independent_from_other_pilot_basin": True,
+            },
             "reason": (
                 "ARPAE Dext3r historical CSV extracts (2004-2025) have not yet been deposited "
                 "on disk. No synthetic data or interpolation is performed."
@@ -364,10 +378,18 @@ def _audit_secchia_dext3r(*, register_manifests: bool) -> dict[str, Any]:
             }
         )
 
+    all_manifests_verified = all(fa["manifest_sha256_verified"] for fa in file_audits)
     return {
         "execution_status": "EXECUTED",
         "data_status": "ACQUIRED_AND_PRESENT",
         "basin": "Secchia (ITB)",
+        "gate12_three_tier_status": {
+            "ACQUISITION_COMPLETE": all_manifests_verified,
+            "SERIES_QUALITY_AUDITED": True,
+            "STATION_METADATA_VALIDATED": False,
+            "individual_promotion_eligible": False,
+            "independent_from_other_pilot_basin": True,
+        },
         "csv_files_count": len(csv_files),
         "files": file_audits,
     }

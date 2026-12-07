@@ -1,0 +1,226 @@
+# Registro centrale delle trasformazioni geospaziali e dei prodotti derivati (v2.0)
+# Ogni prodotto derivato in data/processed/ DEVE avere una catena verificabile a 4 stadi:
+#   1. official_source: URL, versione, licenza, SHA-256 della sorgente ufficiale
+#   2. raw_acquisition: file immutato, manifest, timestamp UTC, dimensione, confini di ritaglio
+#   3. versioned_transformation: script, rule_id, algoritmo, parametri, ambiente, test riproducibilita'
+#   4. derived_product: file derivato, manifest, SHA-256, CRS, statistiche, audit, limiti di governance
+#
+# Governance: l'iscrizione nel registro attesta tracciabilita' e integrita' geometrica/topologica,
+# NON la promozione della fonte a dataset_verified: true ne' la validazione scientifica dei modelli.
+
+schema_version: "1.0.0"
+governance_scope: "traceable_derived_products_only_not_scientific_validation"
+
+transformations:
+  pai_frane_2025_secchia_exclusive_v1:
+    official_source:
+      source_id: "HAZ_FLUVIAL_IDROGEO"
+      provider: "ISPRA IdroGEO (SINAcloud PAI Frane 2025)"
+      url: "https://sinacloud.isprambiente.it/arcgisina/rest/services/PAI_Frane/Aree_pericolosita_frana_PAI/MapServer/0/query"
+      version: "2025"
+      license: "CC-BY-SA-4.0_ISPRA_IdroGEO"
+      source_raw_sha256: "3ecaa87458a42ea2ed1a234674878025d20de31b290cd97935f17167b1babcda"
+    raw_acquisition:
+      raw_file: "data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_secchia.geojson"
+      raw_manifest: "data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_secchia.geojson.manifest.json"
+      sha256: "3ecaa87458a42ea2ed1a234674878025d20de31b290cd97935f17167b1babcda"
+      acquired_at_utc: "2026-12-07T19:51:44.817880Z"
+      size_bytes: 50617491
+      raw_immutability: true
+      clip_boundary_inputs:
+        - file: "data/raw/phase1_geometries/adbpo/AdbPo_sottobac_12nov13_UTMED50.SHP"
+          manifest: "data/raw/phase1_geometries/adbpo/AdbPo_sottobac_12nov13_UTMED50.SHP.manifest.json"
+          sha256: "0081c8ce898175153c961b17489082559048f21109ff99f8945a17a00c394f07"
+    versioned_transformation:
+      script: "scripts/phase1_close_pai2025_audit.py"
+      rule_id: "PAI_PRECEDENCE_V1"
+      algorithm: "shapely.make_valid + positive_area_polygonal_extraction + deterministic_precedence_difference"
+      exclusivity_or_precedence_rule: "Molto elevata P4 > Elevata P3 > Media P2 > Moderata P1 > Aree di attenzione AA"
+      parameters:
+        crs: "EPSG:3035"
+        basin_filter: "Secchia (CODBAC 001086)"
+      environment:
+        python_requires: ">=3.11"
+        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+      reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
+    derived_product:
+      derived_file: "data/processed/phase1_gate13_derived/pai_frane_2025_secchia_exclusive_v1.gpkg"
+      derived_manifest: "data/processed/phase1_gate13_derived/pai_frane_2025_secchia_exclusive_v1.gpkg.manifest.json"
+      sha256: "bf4e38ca0b3ffe9d824f1032b2c4b9d515eff495261fff7bf5adda2c97fefef1"
+      size_bytes: 14405632
+      crs: "EPSG:3035"
+      epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+      statistics:
+        derived_feature_count: 6172
+        remaining_invalid_geometries: 0
+        inter_class_overlap_m2: 0.0
+        sum_exclusive_classes_km2: 377.033283
+        reassigned_overlap_m2: 46.003
+        empty_geometries_after_repair_count: 2
+      audit_report: "outputs/phase1_pai2025_closure_audit.json"
+      limits_and_scope:
+        project_convention_not_ispra_original: true
+        geometric_audit_status: "PASS_AUDIT"
+        dataset_verified: false
+        scientific_data_or_model_approved: false
+
+  pai_frane_2025_ombrone_exclusive_v1:
+    official_source:
+      source_id: "HAZ_FLUVIAL_IDROGEO"
+      provider: "ISPRA IdroGEO (SINAcloud PAI Frane 2025)"
+      url: "https://sinacloud.isprambiente.it/arcgisina/rest/services/PAI_Frane/Aree_pericolosita_frana_PAI/MapServer/0/query"
+      version: "2025"
+      license: "CC-BY-SA-4.0_ISPRA_IdroGEO"
+      source_raw_sha256: "f24af0c8de0a21244672c3bec9c4bfd8b79d8c755e2a332d4fdc0a8fc158682a"
+    raw_acquisition:
+      raw_file: "data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_ombrone.geojson"
+      raw_manifest: "data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_ombrone.geojson.manifest.json"
+      sha256: "f24af0c8de0a21244672c3bec9c4bfd8b79d8c755e2a332d4fdc0a8fc158682a"
+      acquired_at_utc: "2026-12-07T19:56:33.324002Z"
+      size_bytes: 413630483
+      raw_immutability: true
+      clip_boundary_inputs:
+        - file: "data/raw/phase1_itc_ombrone/sir_toscana_bacini_sottesi_2022.geojson"
+          manifest: "data/raw/phase1_itc_ombrone/sir_toscana_bacini_sottesi_2022.geojson.manifest.json"
+          sha256: "d9aff216b8f5997186004a473afafb75b8915661d585f0b0473cbf86ae2c3189"
+    versioned_transformation:
+      script: "scripts/phase1_close_pai2025_audit.py"
+      rule_id: "PAI_PRECEDENCE_V1"
+      algorithm: "shapely.make_valid + positive_area_polygonal_extraction + deterministic_precedence_difference"
+      exclusivity_or_precedence_rule: "Molto elevata P4 > Elevata P3 > Media P2 > Moderata P1 > Aree di attenzione AA"
+      parameters:
+        crs: "EPSG:3035"
+        basin_filter: "Ombrone Grossetano (TOS01005791)"
+      environment:
+        python_requires: ">=3.11"
+        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+      reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
+    derived_product:
+      derived_file: "data/processed/phase1_gate13_derived/pai_frane_2025_ombrone_exclusive_v1.gpkg"
+      derived_manifest: "data/processed/phase1_gate13_derived/pai_frane_2025_ombrone_exclusive_v1.gpkg.manifest.json"
+      sha256: "e7bf8a924725f28f9df720bd4c9063355798d5e0c3be07cd5909df863d0aaa9d"
+      size_bytes: 237707264
+      crs: "EPSG:3035"
+      epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+      statistics:
+        derived_feature_count: 20571
+        remaining_invalid_geometries: 0
+        inter_class_overlap_m2: 0.000014
+        sum_exclusive_classes_km2: 2370.461055
+        reassigned_overlap_m2: 216.817
+        empty_geometries_after_repair_count: 195
+      audit_report: "outputs/phase1_pai2025_closure_audit.json"
+      limits_and_scope:
+        project_convention_not_ispra_original: true
+        geometric_audit_status: "PASS_AUDIT"
+        dataset_verified: false
+        scientific_data_or_model_approved: false
+
+  pgra_secchia_3domains_v1:
+    official_source:
+      source_id: "HAZ_FLUVIAL_ABD"
+      provider: "ARPAE Emilia-Romagna / AdBPo PGRA"
+      url: "https://dati.arpae.it/api/explore/v2.1/catalog/datasets/meteo-pericolosita-idraulica-direttiva-alluvioni/exports/geojson?where=in_bbox(geo_shape,44.2,10.2,45.0,11.1)"
+      version: "2026-07-28"
+      license: "CC-BY-4.0_ARPAE_Emilia_Romagna"
+      source_raw_sha256: "d86e55643855f83887a7ad8a11df3ee89346c47d54a3e4686368c5432ae68946"
+    raw_acquisition:
+      raw_file: "data/raw/phase1_gate13_vectors/pgra_flood/arpae_pgra_secchia_bbox.geojson"
+      raw_manifest: "data/raw/phase1_gate13_vectors/pgra_flood/arpae_pgra_secchia_bbox.geojson.manifest.json"
+      sha256: "d86e55643855f83887a7ad8a11df3ee89346c47d54a3e4686368c5432ae68946"
+      acquired_at_utc: "2026-12-07T19:44:55.043848Z"
+      size_bytes: 37073978
+      raw_immutability: true
+      clip_boundary_inputs:
+        - file: "data/raw/phase1_geometries/adbpo/AdbPo_sottobac_12nov13_UTMED50.SHP"
+          manifest: "data/raw/phase1_geometries/adbpo/AdbPo_sottobac_12nov13_UTMED50.SHP.manifest.json"
+          sha256: "0081c8ce898175153c961b17489082559048f21109ff99f8945a17a00c394f07"
+    versioned_transformation:
+      script: "scripts/phase1_audit_pgra_3domains.py"
+      rule_id: "PGRA_GEOMETRIC_DECOMPOSITION_V1"
+      algorithm: "autonomous_domain_partition(RP,RSCM,RSP) + geometric_disjoint_decomposition"
+      exclusivity_or_precedence_rule: "RP & RSCM: A3=P3, A2=P2\\P3, A1=P1\\(P2 U P3); RSP: A3=P3, A2=P2\\P3, P1=MISSING_NOT_MAPPED_IN_SOURCE (-777 sentinel)"
+      parameters:
+        crs: "EPSG:3035"
+        domains: ["RP", "RSCM", "RSP"]
+        basin_filter: "Secchia (CODBAC 001086)"
+      environment:
+        python_requires: ">=3.11"
+        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+      reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
+    derived_product:
+      derived_file: "data/processed/phase1_gate13_derived/pgra_secchia_3domains_v1.gpkg"
+      derived_manifest: "data/processed/phase1_gate13_derived/pgra_secchia_3domains_v1.gpkg.manifest.json"
+      sha256: "578cabb50a2ff424af4f54b5569ff92fde2cbb25abbfec4f424e64a6d3dbd22a"
+      size_bytes: 2220032
+      crs: "EPSG:3035"
+      epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+      statistics:
+        rp_union_km2: 528.20354
+        rscm_union_km2: 25.976577
+        rsp_p3_u_p2_km2: 828.352154
+        rp_inter_rscm_overlap_km2: 0.1016
+        pairwise_disjointness_within_domains_m2: 0.0
+      audit_report: "outputs/phase1_pgra_secchia_3domains_audit.json"
+      limits_and_scope:
+        rsp_p1_missing_not_zero: true
+        domains_not_merged_with_ispra_v5: true
+        geometric_audit_status: "PASS_AUDIT"
+        dataset_verified: false
+        scientific_data_or_model_approved: false
+
+  ispra_flood_ombrone_exclusive_v1:
+    official_source:
+      source_id: "HAZ_FLUVIAL_IDROGEO"
+      provider: "ISPRA IdroGEO (Mosaicatura nazionale pericolosita idraulica D.Lgs. 49/2010)"
+      url: "https://idrogeo.isprambiente.it/opendata/wms/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip"
+      version: "ISPRA v. 5.0 – 2020"
+      license: "CC-BY-SA-4.0_ISPRA_IdroGEO"
+      source_raw_sha256: "341bd743093e5e409cea561ca372cf1e06616c03d26571aa311be70c1eca714c"
+    raw_acquisition:
+      raw_file: "data/raw/phase1_gate13_vectors/pgra_flood/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip"
+      raw_manifest: "data/raw/phase1_gate13_vectors/pgra_flood/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip.manifest.json"
+      sha256: "341bd743093e5e409cea561ca372cf1e06616c03d26571aa311be70c1eca714c"
+      acquired_at_utc: "2026-12-07T21:53:35.775160Z"
+      size_bytes: 753540488
+      raw_immutability: true
+      clip_boundary_inputs:
+        - file: "data/raw/phase1_itc_ombrone/sir_toscana_bacini_sottesi_2022.geojson"
+          manifest: "data/raw/phase1_itc_ombrone/sir_toscana_bacini_sottesi_2022.geojson.manifest.json"
+          sha256: "d9aff216b8f5997186004a473afafb75b8915661d585f0b0473cbf86ae2c3189"
+    versioned_transformation:
+      script: "scripts/phase1_derive_ispra_flood_ombrone_exclusive.py"
+      rule_id: "ISPRA_FLOOD_GRID_1MM_EXCLUSIVE_V1"
+      algorithm: "set_precision(grid_size=0.001) + unary_union(boundaries)/noding + polygonize + truth_table_classification"
+      exclusivity_or_precedence_rule: "A3 = P3; A2 = P2 \\ P3; A1 = P1 \\ (P2 U P3); EXCLUDED_EXTERIOR_HOLE = (0,0,0)"
+      parameters:
+        crs: "EPSG:3035"
+        precision_grid_m: 0.001
+        basin_filter: "Ombrone Grossetano a Sasso d'Ombrone (TOS01005791)"
+      environment:
+        python_requires: ">=3.11"
+        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+      reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
+    derived_product:
+      derived_file: "data/processed/phase1_gate13_derived/ispra_flood_ombrone_exclusive_v1.gpkg"
+      derived_manifest: "data/processed/phase1_gate13_derived/ispra_flood_ombrone_exclusive_v1.gpkg.manifest.json"
+      sha256: "c031826b591e41e57a3356fffb8ce00d5af5b098156d1d1084c5396e46ea8c56"
+      size_bytes: 12042240
+      crs: "EPSG:3035"
+      epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+      statistics:
+        total_faces_generated: 43410
+        classified_faces_total: 42590
+        excluded_exterior_hole_faces: 820
+        orphan_unclassified_faces: 0
+        invalid_geometries_count: 0
+        total_inter_band_overlap_m2: 0.0
+        sum_exclusive_classes_km2: 442.102525
+        union_delta_vs_raw_m2: 94.1969
+      audit_report: "outputs/phase1_ispra_flood_ombrone_exclusive_v1_audit.json"
+      limits_and_scope:
+        topological_disjointness_distinct_from_source_nesting: true
+        metric_shift_audited_separately: true
+        geometric_audit_status: "PASS_AUDIT_WITH_DISTRIBUTIONAL_VERIFICATION"
+        dataset_verified: false
+        scientific_data_or_model_approved: false
