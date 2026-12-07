@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T17:28:33.314413Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "istat_confini_amministrativi_2025_gen",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0",
+  "reference_period": "2025-01-01",
+  "sha256": "d3bbf80b316a801405f6b2f6b0cb6f27daf10b070e83f99e6545acca878eca39",
+  "source_id": "GEO_ISTAT_BOUNDARIES",
+  "transformations": [],
+  "url": "https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2025/Limiti01012025_g.zip",
+  "version": "ISTAT_2025_generalized"
+}

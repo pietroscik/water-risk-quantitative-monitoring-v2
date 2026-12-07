@@ -396,6 +396,141 @@ def verify_dataset_bundle(
     return provenance
 
 
+class ManifestVerificationStatus(str, Enum):
+    """Distinguishes full SHA-256 verification on disk from metadata-only manifest validation."""
+
+    CONTENT_AND_SHA256_VERIFIED = "content_and_sha256_verified"
+    METADATA_ONLY_RAW_ABSENT = "metadata_only_raw_absent"
+
+
+@dataclass(frozen=True)
+class ManifestAuditEntry:
+    """Audit outcome for one empirical manifest (never conflates absent raw file with verified data)."""
+
+    manifest_path: Path
+    data_path: Path
+    dataset_id: str
+    source_id: str
+    status: ManifestVerificationStatus
+
+
+@dataclass(frozen=True)
+class ManifestAuditSummary:
+    """Aggregated result of auditing an empirical data stage (raw/intermediate/processed)."""
+
+    stage: str
+    entries: tuple[ManifestAuditEntry, ...]
+
+    @property
+    def content_verified_count(self) -> int:
+        return sum(
+            1
+            for e in self.entries
+            if e.status is ManifestVerificationStatus.CONTENT_AND_SHA256_VERIFIED
+        )
+
+    @property
+    def metadata_only_raw_absent_count(self) -> int:
+        return sum(
+            1
+            for e in self.entries
+            if e.status is ManifestVerificationStatus.METADATA_ONLY_RAW_ABSENT
+        )
+
+
+def verify_manifest_metadata(
+    manifest_path: Path,
+    *,
+    known_sources: Iterable[str] | None = None,
+    stage: str | None = None,
+) -> DatasetProvenance:
+    """Validate manifest JSON syntax, empirical origin, UTC timestamp, SHA-256 format, and source_id.
+
+    Does NOT verify the paired data file's bytes on disk (use `verify_dataset_bundle` for that).
+    """
+    assert_empirical_path(manifest_path)
+    if not manifest_path.is_file():
+        raise MissingDataError(f"Manifest file does not exist: {manifest_path}")
+    provenance = DatasetProvenance.from_json(manifest_path.read_text(encoding="utf-8"))
+    provenance.assert_empirical()
+    if known_sources is not None and provenance.source_id not in set(known_sources):
+        raise GovernanceViolationError(
+            f"Unknown empirical source_id '{provenance.source_id}' not registered in config/sources.yaml."
+        )
+    resolved_parts = {p.lower() for p in manifest_path.resolve().parts}
+    if (stage == "raw" or (stage is None and "raw" in resolved_parts)) and provenance.transformations:
+        raise GovernanceViolationError(
+            f"Raw manifest '{provenance.dataset_id}' must have empty transformations; "
+            f"found {list(provenance.transformations)}."
+        )
+    return provenance
+
+
+def audit_empirical_data_stage(
+    stage_dir: Path,
+    *,
+    known_sources: Iterable[str],
+    stage: str,
+    require_raw_files: bool = False,
+) -> ManifestAuditSummary:
+    """Audit all empirical data files and manifests under a stage directory (`raw`/`intermediate`/`processed`).
+
+    Rules:
+    1. Every non-manifest data file present on disk MUST have an adjacent `.manifest.json` and pass
+       full SHA-256 content verification (`CONTENT_AND_SHA256_VERIFIED`).
+    2. Every `.manifest.json` whose paired data file is absent (e.g., in CI where raw binaries are
+       gitignored) is validated structurally (`verify_manifest_metadata`) and explicitly recorded as
+       `METADATA_ONLY_RAW_ABSENT` — NEVER counted as content-verified.
+    3. If `require_raw_files=True`, any manifest with a missing paired data file raises `MissingDataError`.
+    """
+    if not stage_dir.is_dir():
+        return ManifestAuditSummary(stage=stage, entries=())
+
+    known_set = set(known_sources)
+    entries: list[ManifestAuditEntry] = []
+    verified_manifest_paths: set[Path] = set()
+
+    # Pass 1: every present data file MUST pass full SHA-256 bundle verification.
+    for item in sorted(stage_dir.rglob("*")):
+        if item.is_dir() or item.name == ".gitkeep" or item.name.endswith(".manifest.json"):
+            continue
+        manifest_path = Path(f"{item}.manifest.json")
+        prov = verify_dataset_bundle(item, manifest_path, known_sources=known_set, stage=stage)
+        verified_manifest_paths.add(manifest_path.resolve())
+        entries.append(
+            ManifestAuditEntry(
+                manifest_path=manifest_path,
+                data_path=item,
+                dataset_id=prov.dataset_id,
+                source_id=prov.source_id,
+                status=ManifestVerificationStatus.CONTENT_AND_SHA256_VERIFIED,
+            )
+        )
+
+    # Pass 2: every manifest whose paired data file is absent (e.g. CI) undergoes metadata-only validation.
+    for manifest_path in sorted(stage_dir.rglob("*.manifest.json")):
+        if manifest_path.resolve() in verified_manifest_paths:
+            continue
+        prov = verify_manifest_metadata(manifest_path, known_sources=known_set, stage=stage)
+        data_path = Path(str(manifest_path).removesuffix(".manifest.json"))
+        if require_raw_files:
+            raise MissingDataError(
+                f"Manifest '{manifest_path.name}' has no paired data file on disk at '{data_path}': "
+                "manifest metadata alone does not constitute dataset content verification."
+            )
+        entries.append(
+            ManifestAuditEntry(
+                manifest_path=manifest_path,
+                data_path=data_path,
+                dataset_id=prov.dataset_id,
+                source_id=prov.source_id,
+                status=ManifestVerificationStatus.METADATA_ONLY_RAW_ABSENT,
+            )
+        )
+
+    return ManifestAuditSummary(stage=stage, entries=tuple(entries))
+
+
 @dataclass(frozen=True)
 class CoverageThresholds:
     min_lau_covered_pct: float = 95.0

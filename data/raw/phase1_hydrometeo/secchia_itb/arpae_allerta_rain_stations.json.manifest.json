@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T17:35:03.911995Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "arpae_allerta_rain_stations_snapshot",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0",
+  "reference_period": "2026-12-07_snapshot",
+  "sha256": "62eeae4e8f7f2e513076af43ff23926ed65963cb0ef78f37f20267c49eff1034",
+  "source_id": "HAZ_METEO_SCIA_ARPA",
+  "transformations": [],
+  "url": "https://allertameteo.regione.emilia-romagna.it/o/api/allerta/get-sensor-values-no-time?variabile=1,0,3600/1,-,-,-/B13011",
+  "version": "AllertaMeteoER_B13011_snapshot"
+}

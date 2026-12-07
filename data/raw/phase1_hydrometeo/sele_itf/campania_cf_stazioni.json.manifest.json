@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T17:35:06.173877Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "campania_cf_stazioni_registry",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "open_institutional_regione_campania",
+  "reference_period": "2026-12-07_registry",
+  "sha256": "177d06acf99e087a1e39624e88e2024a2d020e4a265fe982e96c6451e803f9f2",
+  "source_id": "HAZ_METEO_SCIA_ARPA",
+  "transformations": [],
+  "url": "https://centrofunzionale.regione.campania.it/CentroFunzionalePortaleRest/rest/recuperodati/stazioniByFilters",
+  "version": "CampaniaCF_stazioni_registry"
+}

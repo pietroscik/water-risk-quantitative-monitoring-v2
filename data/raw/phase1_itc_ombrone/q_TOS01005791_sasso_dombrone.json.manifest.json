@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T18:10:28.339192Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "sir_toscana_discharge_TOS01005791",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_Regione_Toscana_SIR",
+  "reference_period": "1940-2026",
+  "sha256": "7558b7dde801e74ad64d83f113eeec26dabf9dad4e68da7739c1981398e090d7",
+  "source_id": "HAZ_HYDRO_ARPA_ISPRA",
+  "transformations": [],
+  "url": "https://www.sir.toscana.it/archivio/dati.php?IDST=idro_p&D=json&IDS=TOS01005791",
+  "version": "2026-12-07"
+}

@@ -14,13 +14,16 @@ from water_risk.contracts import (
     EpistemicClass,
     ExplicitMissingState,
     GovernanceViolationError,
+    ManifestVerificationStatus,
     MissingDataError,
     MissingReasonCode,
     SyntheticDataInEmpiricalPipelineError,
     assert_empirical_path,
+    audit_empirical_data_stage,
     compute_file_sha256,
     inspect_missing_values,
     verify_dataset_bundle,
+    verify_manifest_metadata,
     verify_unchanged_during_execution,
 )
 
@@ -186,4 +189,92 @@ def test_missing_and_sentinel_values_never_coerced_silently() -> None:
             reason_code=MissingReasonCode.SPATIAL_GAP,
             affected_units=(),
             detail="Invalid empty affected_units",
+        )
+
+
+def test_manifest_audit_distinguishes_local_content_verification_from_ci_metadata_only(
+    tmp_path: Path,
+) -> None:
+    raw_dir = tmp_path / "data" / "raw" / "sub"
+    raw_dir.mkdir(parents=True)
+
+    # File 1: raw data present on disk alongside valid manifest -> CONTENT_AND_SHA256_VERIFIED
+    present_file = raw_dir / "present.json"
+    present_file.write_text('{"ok": true}\n', encoding="utf-8")
+    present_sha = compute_file_sha256(present_file)
+    prov_present = DatasetProvenance(
+        dataset_id="present_ds",
+        source_id="GEO_ISTAT_BOUNDARIES",
+        data_origin=DataOrigin.EMPIRICAL_OFFICIAL,
+        epistemic_class=EpistemicClass.DIRECT_OBSERVATION,
+        url="https://www.istat.it/",
+        acquired_at_utc="2026-12-07T16:00:00Z",
+        reference_period="2025",
+        license="CC-BY-4.0",
+        sha256=present_sha,
+        version="2025",
+    )
+    Path(f"{present_file}.manifest.json").write_text(prov_present.to_json(), encoding="utf-8")
+
+    # File 2: CI scenario — manifest committed, paired raw binary absent on disk
+    absent_manifest = raw_dir / "absent_in_ci.zip.manifest.json"
+    prov_absent = DatasetProvenance(
+        dataset_id="absent_ds",
+        source_id="HAZ_HYDRO_ARPA_ISPRA",
+        data_origin=DataOrigin.EMPIRICAL_OFFICIAL,
+        epistemic_class=EpistemicClass.DIRECT_OBSERVATION,
+        url="https://www.sir.toscana.it/",
+        acquired_at_utc="2026-12-07T16:00:00Z",
+        reference_period="2004-2025",
+        license="CC-BY-4.0",
+        sha256="a" * 64,
+        version="2026-12-07",
+    )
+    absent_manifest.write_text(prov_absent.to_json(), encoding="utf-8")
+
+    # CI/default mode: validates both, NEVER counts absent raw file as content-verified
+    summary = audit_empirical_data_stage(
+        tmp_path / "data" / "raw",
+        known_sources=KNOWN_SOURCES,
+        stage="raw",
+        require_raw_files=False,
+    )
+    assert summary.content_verified_count == 1
+    assert summary.metadata_only_raw_absent_count == 1
+    by_id = {e.dataset_id: e.status for e in summary.entries}
+    assert by_id["present_ds"] is ManifestVerificationStatus.CONTENT_AND_SHA256_VERIFIED
+    assert by_id["absent_ds"] is ManifestVerificationStatus.METADATA_ONLY_RAW_ABSENT
+
+    # Strict local mode (`require_raw_files=True`): absent raw file MUST fail
+    with pytest.raises(MissingDataError):
+        audit_empirical_data_stage(
+            tmp_path / "data" / "raw",
+            known_sources=KNOWN_SOURCES,
+            stage="raw",
+            require_raw_files=True,
+        )
+
+    # Corrupted/synthetic manifest MUST fail even when raw file is absent (CI metadata check)
+    bad_manifest = raw_dir / "bad_synthetic.csv.manifest.json"
+    bad_prov = DatasetProvenance(
+        dataset_id="bad_syn",
+        source_id="HAZ_HYDRO_ARPA_ISPRA",
+        data_origin=DataOrigin.SYNTHETIC_TEST_FIXTURE,
+        epistemic_class=EpistemicClass.SIMULATION_OR_SCENARIO,
+        url="https://example.org/",
+        acquired_at_utc="2026-12-07T16:00:00Z",
+        reference_period="2025",
+        license="internal",
+        sha256="b" * 64,
+        version="1.0",
+    )
+    bad_manifest.write_text(bad_prov.to_json(), encoding="utf-8")
+    with pytest.raises(SyntheticDataInEmpiricalPipelineError):
+        verify_manifest_metadata(bad_manifest, known_sources=KNOWN_SOURCES, stage="raw")
+    with pytest.raises(SyntheticDataInEmpiricalPipelineError):
+        audit_empirical_data_stage(
+            tmp_path / "data" / "raw",
+            known_sources=KNOWN_SOURCES,
+            stage="raw",
+            require_raw_files=False,
         )

@@ -66,33 +66,50 @@ hydrographic:
 pilot_area:
   enabled_first: true
   selected_option: 3
-  selected_option_label: "Due sottobacini appartenenti a distretti idrografici differenti (verifica trasferibilita' del metodo)"
-  decision_status: "approved_option_3"
-  subbasin_selection_status: "pending_data_feasibility"
+  selected_option_label: "Due sottobacini appartenenti a distretti idrografici differenti (verifica portabilita' della pipeline e confronto esplorativo tra due casi)"
+  decision_status: "approved_option_3_b2_pilot_pair"
+  subbasin_selection_status: "confirmed_pilot_pair_itb_itc_pending_phase1_closure"
   forbid_ambiguous_admin_hydro_labels: true
+  transferability_scope_caveat: >-
+    Due bacini consentono di verificare la portabilita' della pipeline e di confrontare
+    due casi idroclimatici distinti, ma NON dimostrano una trasferibilita' statistica
+    generalizzabile a scala nazionale.
   regional_district_overlap_note: >-
-    Le regioni amministrative non coincidono con i distretti idrografici (es. la Regione
-    Emilia-Romagna, cod_reg='08', interseca ITB, ITC e marginalmente ITE). Ogni unita'
-    pilota e' delimitata mediante geometria idrografica ufficiale del sottobacino.
+    Le regioni amministrative non coincidono con i distretti idrografici (es. il bacino
+    del Secchia in ITB interseca Lombardia 03, Emilia-Romagna 08 e Toscana 09). Ogni
+    unita' pilota e' delimitata mediante geometria idrografica ufficiale del sottobacino.
   candidate_subbasins:
     - candidate_id: "PILOT_ITB_SECCHIA"
       subbasin_name: "Secchia"
+      official_code: "CODBAC_001086"
       district_id: "ITB"
       district_name: "Fiume Po"
       basin_id: "ITB_PO"
       subbasin_id: "ITB_PO_SECCHIA"
-      boundary_status: "official_geometry_pending_phase1"
-      feasibility_status: "pending_data_feasibility"
-      replacement_rule: "Se non supera i requisiti minimi di dati idrometrici, pluviometrici, geografici ed economici, sostituire con altro sottobacino del distretto ITB."
+      boundary_status: "official_geometry_verified_adbpo_2101_53_km2"
+      feasibility_status: "confirmed_with_hydrometeo_reserve_pending_dext3r"
+      replacement_rule: "Se gli estratti storici Dext3r 2004-2025 non superano i criteri di ammissibilita' idrometeorologica, documentare la lacuna o valutare sostituzione in ITB."
+    - candidate_id: "PILOT_ITC_OMBRONE_GROSSETANO"
+      subbasin_name: "Ombrone Grossetano (Sasso d'Ombrone)"
+      official_code: "TOS01005791"
+      district_id: "ITC"
+      district_name: "Appennino Settentrionale"
+      basin_id: "ITC_OMBRONE_GROSSETANO"
+      subbasin_id: "ITC_OMBRONE_SASSO"
+      boundary_status: "official_geometry_verified_sir_toscana_2687_66_km2"
+      feasibility_status: "confirmed_pilot_quantitative_pass_pending_metadata_audit"
+      replacement_rule: "Mantenere dataset_verified=false fino alla chiusura dell'audit documentale su spostamenti stazioni, strumenti e scale di deflusso."
+  suspended_candidates:
     - candidate_id: "PILOT_ITF_SELE"
       subbasin_name: "Sele"
       district_id: "ITF"
       district_name: "Appennino Meridionale"
       basin_id: "ITF_SELE"
       subbasin_id: "ITF_SELE_MAIN"
-      boundary_status: "official_geometry_pending_phase1"
-      feasibility_status: "pending_data_feasibility"
-      replacement_rule: "Se non supera i requisiti minimi di dati idrometrici, pluviometrici, geografici ed economici, sostituire con altro sottobacino del distretto ITF."
+      status: "pending_institutional_data"
+      suspension_reason: >-
+        Poligono completo dello spartiacque non disponibile apertamente (solo Fasce Fluviali PAI-RI)
+        e 0 sensori di portata su 730 nell'API pubblica Campania; riapribile dopo acquisizione PEC.
 
 crosswalk:
   atomic_intersection: "LAU_x_SUBBASIN"

@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T17:35:05.142693Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "arpae_ods_portata_istantanea_recenti",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0",
+  "reference_period": "recent_operational_window",
+  "sha256": "29a8a905a4aadc7f07573cc37c84a6e6ae9ca6eda80b653313734377b09751d1",
+  "source_id": "HAZ_HYDRO_ARPA_ISPRA",
+  "transformations": [],
+  "url": "https://dati.arpae.it/api/explore/v2.1/catalog/datasets/meteo-dati-osservati-portata-istantanea-recenti/exports/json",
+  "version": "ARPAE_ODS_discharge_recent"
+}

@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T18:10:21.190033Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "sir_toscana_stazioni_registry",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_Regione_Toscana_SIR",
+  "reference_period": "1916-2026",
+  "sha256": "269953d5d601e5badf0b66786ddb227d4474ccf434c529f73bf107e789cf39b5",
+  "source_id": "HAZ_METEO_SCIA_ARPA",
+  "transformations": [],
+  "url": "https://www.sir.toscana.it/archivio/dati.php?D=json_stations",
+  "version": "2026-12-07"
+}

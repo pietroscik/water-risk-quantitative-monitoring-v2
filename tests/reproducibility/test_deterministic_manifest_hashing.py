@@ -49,6 +49,7 @@ def test_phase0_gate_check_is_deterministic_across_repeated_runs() -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
-    run_1 = module.check_phase0()
-    run_2 = module.check_phase0()
-    assert run_1 == run_2 == []
+    errors_1, summaries_1 = module.check_phase0()
+    errors_2, summaries_2 = module.check_phase0()
+    assert errors_1 == errors_2 == []
+    assert summaries_1 == summaries_2

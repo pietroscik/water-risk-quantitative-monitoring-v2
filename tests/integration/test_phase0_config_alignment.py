@@ -26,8 +26,9 @@ def _load_gate_module():
 
 def test_phase0_gates_script_passes_with_zero_errors() -> None:
     module = _load_gate_module()
-    errors = module.check_phase0()
+    errors, summaries = module.check_phase0()
     assert errors == [], f"Phase 0 gate violations found: {errors}"
+    assert any(s.stage == "raw" for s in summaries)
 
 
 def test_official_wise_districts_and_no_legacy_v1_modules() -> None:
@@ -41,9 +42,22 @@ def test_official_wise_districts_and_no_legacy_v1_modules() -> None:
     assert set(HISTORICAL_DEPRECATED_DISTRICT_IDS).issubset(deprecated)
     assert geo["hydrographic"]["hierarchy_levels"] == ["region", "district", "basin", "subbasin"]
     assert geo["pilot_area"]["selected_option"] == 3
-    assert geo["pilot_area"]["subbasin_selection_status"] == "pending_data_feasibility"
+    assert (
+        geo["pilot_area"]["subbasin_selection_status"]
+        == "confirmed_pilot_pair_itb_itc_pending_phase1_closure"
+    )
     cand_pairs = {(c["subbasin_name"], c["district_id"]) for c in geo["pilot_area"]["candidate_subbasins"]}
-    assert cand_pairs == {("Secchia", "ITB"), ("Sele", "ITF")}
+    assert cand_pairs == {
+        ("Secchia", "ITB"),
+        ("Ombrone Grossetano (Sasso d'Ombrone)", "ITC"),
+    }
+    suspended = geo["pilot_area"].get("suspended_candidates", [])
+    assert any(
+        s.get("subbasin_name") == "Sele"
+        and s.get("district_id") == "ITF"
+        and s.get("status") == "pending_institutional_data"
+        for s in suspended
+    )
 
     ci_workflow = REPO_ROOT / ".github" / "workflows" / "phase_gates.yml"
     assert ci_workflow.is_file()

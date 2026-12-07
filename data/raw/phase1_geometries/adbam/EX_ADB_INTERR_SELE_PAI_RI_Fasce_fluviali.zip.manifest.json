@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T17:28:36.912051Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "adbam_uom_sele_pai_ri_fasce_fluviali",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "open_institutional_adbam",
+  "reference_period": "PAI-RI_UoM_Sele",
+  "sha256": "e2ab63fcc51c37ac83061d59d3c6b61702cc2b960d0fbc47e570837365d719fb",
+  "source_id": "HAZ_FLUVIAL_ABD",
+  "transformations": [],
+  "url": "https://www.distrettoappenninomeridionale.it/images/_PAI/EX%20ADB%20INTERR%20SELE%20-%20PAI-RI%20Fasce%20fluviali.zip",
+  "version": "AdBAM_UoM_Sele_PAI_RI"
+}

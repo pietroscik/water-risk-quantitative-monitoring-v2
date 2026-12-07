@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T17:35:04.130613Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "arpae_allerta_hydro_stations_snapshot",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0",
+  "reference_period": "2026-12-07_snapshot",
+  "sha256": "495da156d5a27a73259fb50b9c6f1ac0944b2e376b88bd209b05560fc466a38f",
+  "source_id": "HAZ_HYDRO_ARPA_ISPRA",
+  "transformations": [],
+  "url": "https://allertameteo.regione.emilia-romagna.it/o/api/allerta/get-sensor-values-no-time?variabile=254,0,0/1,-,-,-/B13215",
+  "version": "AllertaMeteoER_B13215_snapshot"
+}

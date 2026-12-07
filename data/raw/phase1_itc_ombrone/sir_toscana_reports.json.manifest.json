@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T18:10:21.916551Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "sir_toscana_reports_registry",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_Regione_Toscana_SIR",
+  "reference_period": "2026",
+  "sha256": "24b388492a5e3ce511e092a5ee4dbe61443e9672e2981b2b5a017ae3f09f430f",
+  "source_id": "HAZ_METEO_SCIA_ARPA",
+  "transformations": [],
+  "url": "https://www.sir.toscana.it/archivio/dati.php?D=json_reports",
+  "version": "2026-12-07"
+}

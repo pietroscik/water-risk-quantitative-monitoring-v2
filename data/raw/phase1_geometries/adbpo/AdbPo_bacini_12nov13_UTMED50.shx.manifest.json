@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T17:28:34.371108Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "adbpo_bacini_2013_shx",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "open_institutional_adbpo",
+  "reference_period": "2013-11-12",
+  "sha256": "d77c4559b1c91d93200af07e2861e07f43026660bb9203559301917e79df9f21",
+  "source_id": "HAZ_FLUVIAL_ABD",
+  "transformations": [],
+  "url": "https://www.adbpo.it/download/BaciniIdrografici/AdbPo_bacini_12nov13_UTMED50.shx",
+  "version": "AdBPo_2013-11-12_UTMED50"
+}

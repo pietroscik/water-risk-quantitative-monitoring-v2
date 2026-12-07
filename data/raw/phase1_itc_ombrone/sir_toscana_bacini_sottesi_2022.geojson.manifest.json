@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T18:10:14.282049Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "sir_toscana_bacini_sottesi_2022",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_Regione_Toscana_SIR",
+  "reference_period": "2022",
+  "sha256": "d9aff216b8f5997186004a473afafb75b8915661d585f0b0473cbf86ae2c3189",
+  "source_id": "GEO_ISPRA_DISTRICTS",
+  "transformations": [],
+  "url": "https://geo.sir.toscana.it/geoserver/geo/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=geo%3Acf_bacini_sottesi_2022&maxFeatures=300000&outputFormat=application%2Fjson",
+  "version": "2026-12-07"
+}

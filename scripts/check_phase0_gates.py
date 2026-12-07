@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -22,11 +23,12 @@ from water_risk.contracts import (
     GovernanceViolationError,
     HydrometeoAdmissibilityCriteria,
     HydrometeoVariableType,
+    ManifestAuditSummary,
     MaupDimension,
     SourceVerificationStage,
     VariableNature,
+    audit_empirical_data_stage,
     validate_geographic_hierarchy_relations,
-    verify_dataset_bundle,
 )
 
 REQUIRED_DIRS = [
@@ -101,8 +103,12 @@ def load_yaml(rel_path: str) -> dict:
     return data
 
 
-def check_phase0() -> list[str]:
+def check_phase0(
+    *,
+    require_raw_files: bool = False,
+) -> tuple[list[str], list[ManifestAuditSummary]]:
     errors: list[str] = []
+    audit_summaries: list[ManifestAuditSummary] = []
 
     for rel_dir in REQUIRED_DIRS:
         if not (REPO_ROOT / rel_dir).is_dir():
@@ -193,8 +199,14 @@ def check_phase0() -> list[str]:
         errors.append("pilot_area.enabled_first must be true in geography.yaml")
     if pilot.get("selected_option") != 3:
         errors.append(f"pilot_area.selected_option must be 3 (confirmed Option 3), got {pilot.get('selected_option')}")
-    if pilot.get("subbasin_selection_status") != "pending_data_feasibility":
-        errors.append("pilot_area.subbasin_selection_status must be 'pending_data_feasibility'")
+    allowed_pilot_statuses = {
+        "pending_data_feasibility",
+        "confirmed_pilot_pair_itb_itc_pending_phase1_closure",
+    }
+    if pilot.get("subbasin_selection_status") not in allowed_pilot_statuses:
+        errors.append(
+            f"pilot_area.subbasin_selection_status invalid: {pilot.get('subbasin_selection_status')}"
+        )
     if pilot.get("forbid_ambiguous_admin_hydro_labels") is not True:
         errors.append("pilot_area.forbid_ambiguous_admin_hydro_labels must be true in geography.yaml")
 
@@ -343,19 +355,22 @@ def check_phase0() -> list[str]:
                 f"Source '{source_id}' prematurely marked dataset_verified before full verification"
             )
 
-    # 7. Empirical data directories must never contain unmanifested or synthetic data files
+    # 7. Empirical data directories: distinguish full SHA-256 verification on disk vs metadata-only in CI
     known_source_ids = set(sources.keys())
     for stage in ("raw", "intermediate", "processed"):
         stage_dir = REPO_ROOT / "data" / stage
         if not stage_dir.is_dir():
             continue
-        for item in stage_dir.rglob("*"):
-            if item.is_dir() or item.name == ".gitkeep" or item.name.endswith(".manifest.json"):
-                continue
-            try:
-                verify_dataset_bundle(item, known_sources=known_source_ids, stage=stage)
-            except (GovernanceViolationError, KeyError, TypeError, ValueError, OSError) as err:
-                errors.append(f"Empirical data integrity violation in data/{stage}/{item.name}: {err}")
+        try:
+            summary = audit_empirical_data_stage(
+                stage_dir,
+                known_sources=known_source_ids,
+                stage=stage,
+                require_raw_files=require_raw_files,
+            )
+            audit_summaries.append(summary)
+        except (GovernanceViolationError, KeyError, TypeError, ValueError, OSError) as err:
+            errors.append(f"Empirical data/manifest integrity violation in data/{stage}: {err}")
 
     # 8. Modeling boundary: no statistical models, simulations, or aggregations implemented yet
     for pkg in PHASE3_TO_5_PACKAGES:
@@ -366,17 +381,35 @@ def check_phase0() -> list[str]:
                 f"Phase boundary violation: modeling/aggregation code found in src/water_risk/{pkg}: {py_files}"
             )
 
-    return errors
+    return errors, audit_summaries
 
 
-def main() -> int:
-    errors = check_phase0()
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Verify Phase 0/1 architectural and manifest gates.")
+    parser.add_argument(
+        "--require-raw-files",
+        action="store_true",
+        help="Fail if any committed .manifest.json lacks its paired raw data file on disk.",
+    )
+    args = parser.parse_args(argv)
+
+    errors, summaries = check_phase0(require_raw_files=args.require_raw_files)
+    total_content = sum(s.content_verified_count for s in summaries)
+    total_meta_only = sum(s.metadata_only_raw_absent_count for s in summaries)
+
     if errors:
         print("PHASE 0 GATE CHECK FAILED:")
         for err in errors:
             print(f"  - {err}")
         return 1
-    print("PHASE 0 GATE CHECK PASSED: all structural, governance, geography, epistemic, and source checks green.")
+
+    print(
+        "PHASE 0 GATE CHECK PASSED: structural, governance, geography, epistemic, and source checks green."
+    )
+    print(
+        f"Empirical manifest audit: {total_content} content+SHA256 verified on disk; "
+        f"{total_meta_only} metadata-only (raw file absent — dataset content NOT verified)."
+    )
     return 0
 
 

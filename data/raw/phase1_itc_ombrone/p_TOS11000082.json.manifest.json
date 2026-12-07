@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T18:11:14.450275Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "sir_toscana_rain24h_TOS11000082",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_Regione_Toscana_SIR",
+  "reference_period": "1994-2026",
+  "sha256": "b6d118580789df895147362254c37f90b43a213bfd2b551549b6128281034a19",
+  "source_id": "HAZ_METEO_SCIA_ARPA",
+  "transformations": [],
+  "url": "https://www.sir.toscana.it/archivio/dati.php?IDST=pluvio0_24&D=json&IDS=TOS11000082",
+  "version": "2026-12-07"
+}
