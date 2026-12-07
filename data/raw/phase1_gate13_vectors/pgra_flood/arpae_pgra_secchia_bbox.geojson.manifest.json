@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:44:55.043848Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "arpae_pgra_hydraulic_hazard_secchia_bbox",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-4.0_ARPAE_Emilia_Romagna",
+  "reference_period": "2026",
+  "sha256": "d86e55643855f83887a7ad8a11df3ee89346c47d54a3e4686368c5432ae68946",
+  "source_id": "HAZ_FLUVIAL_ABD",
+  "transformations": [],
+  "url": "https://dati.arpae.it/api/explore/v2.1/catalog/datasets/meteo-pericolosita-idraulica-direttiva-alluvioni/exports/geojson?where=in_bbox(geo_shape,44.2,10.2,45.0,11.1)",
+  "version": "2026-07-28"
+}

@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:48:57.732961Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_mosaicatura_v4_flood_p2_secchia",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "reference_period": "2017_v4.0_DLgs_49_2010",
+  "sha256": "7960345e94343ba87998f4b87380c19f1aff848fbb60ad468b21425543c24c76",
+  "source_id": "HAZ_FLUVIAL_IDROGEO",
+  "transformations": [],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/Alluvioni/Aree_pericolosita_idraulica_/MapServer/1/query",
+  "version": "4.0"
+}

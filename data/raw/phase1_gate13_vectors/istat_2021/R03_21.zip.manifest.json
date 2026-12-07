@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:44:06.665674Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "istat_basi_territoriali_2021_R03_lombardia",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_ISTAT",
+  "reference_period": "2021",
+  "sha256": "c4baaa8398dd24abadf3e105e94f469f11a7b78b27b8ff3c6d7e20e422119f8a",
+  "source_id": "EXP_ISTAT_CENSUS_ACCOUNTS",
+  "transformations": [],
+  "url": "https://www.istat.it/storage/cartografia/basi_territoriali/2021/R03_21.zip",
+  "version": "2021"
+}

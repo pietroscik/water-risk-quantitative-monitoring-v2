@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:51:44.817880Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_idrogeo_pai_frane_2025_secchia",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "reference_period": "2025_PAI_Landslide_Mosaicatura",
+  "sha256": "3ecaa87458a42ea2ed1a234674878025d20de31b290cd97935f17167b1babcda",
+  "source_id": "HAZ_FLUVIAL_IDROGEO",
+  "transformations": [],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/PAI_Frane/Aree_pericolosita_frana_PAI/MapServer/0/query",
+  "version": "2025"
+}

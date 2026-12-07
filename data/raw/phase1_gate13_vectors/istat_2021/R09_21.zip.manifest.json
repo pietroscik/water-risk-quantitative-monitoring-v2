@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:44:46.418330Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "istat_basi_territoriali_2021_R09_toscana",
+  "epistemic_class": "DIRECT_OBSERVATION",
+  "license": "CC-BY-4.0_ISTAT",
+  "reference_period": "2021",
+  "sha256": "5b5a425a2cff239c4fba9ec4ae459d1a2b3be6e8383ad09be573d40e1d1b4d49",
+  "source_id": "EXP_ISTAT_CENSUS_ACCOUNTS",
+  "transformations": [],
+  "url": "https://www.istat.it/storage/cartografia/basi_territoriali/2021/R09_21.zip",
+  "version": "2021"
+}

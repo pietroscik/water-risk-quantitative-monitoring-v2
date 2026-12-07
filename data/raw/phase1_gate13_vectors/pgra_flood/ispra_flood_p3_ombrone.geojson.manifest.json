@@ -1,0 +1,13 @@
+{
+  "acquired_at_utc": "2026-12-07T19:50:45.086314Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_mosaicatura_v4_flood_p3_ombrone",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "reference_period": "2017_v4.0_DLgs_49_2010",
+  "sha256": "bb04c5409377dc9aa7390957d73494408e91f48bc7c20fdedab7f0f25d7ec4f3",
+  "source_id": "HAZ_FLUVIAL_IDROGEO",
+  "transformations": [],
+  "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/Alluvioni/Aree_pericolosita_idraulica_/MapServer/0/query",
+  "version": "4.0"
+}
