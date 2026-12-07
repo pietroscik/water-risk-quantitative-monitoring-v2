@@ -1,0 +1,116 @@
+# Configurazione di governance, tassonomia epistemica e criteri quantitativi
+# Chiusura controllata Fase 0 (limitata ad architettura, contratti, governance e test).
+# La chiusura di Fase 0 NON costituisce approvazione scientifica di dataset, modelli o risultati.
+
+schema_version: "2.3.0"
+phase_status: "phase_0_closed_entering_phase_1_feasibility"
+phase_0_approved: true
+phase_0_approval_scope: "architecture_contracts_governance_tests_only"
+scientific_data_or_model_approved: false
+phase_1_active_gate: "source_feasibility_gate"
+
+governance:
+  strict_no_synthetic_in_empirical: true
+  allow_silent_fallback: false
+  require_provenance_manifest: true
+  require_raw_immutability: true
+  require_driver_validation_before_aggregation: true
+  require_empirical_dependence_check_before_copula: true
+  enforce_epistemic_non_promotion: true
+  known_missing_sentinels: [-1, -9999]
+
+reproducibility:
+  default_random_seed: 20260101
+  numeric_rtol: 1.0e-9
+  numeric_atol: 1.0e-12
+
+coverage_thresholds:
+  national_publication:
+    min_lau_covered_pct: 95.0
+    min_population_covered_pct: 98.0
+    min_districts_covered_count: 7
+    min_climatological_years: 30
+  pilot_validation:
+    min_lau_covered_pct: 98.0
+    min_population_covered_pct: 99.0
+    min_districts_covered_count: 2
+    min_climatological_years: 20
+
+# Criteri di ammissibilita' idrometeorologica separati per precipitazioni e portate.
+# La sola durata nominale di 20 anni NON e' sufficiente.
+hydrometeo_admissibility:
+  precipitation:
+    min_duration_years: 20.0
+    max_missing_pct: 10.0
+    max_contiguous_gap_days: 90
+    min_stations: 3
+    require_spatial_distribution: true
+    require_hydrological_representativeness: true
+    require_metadata_change_audit: true
+  discharge:
+    min_duration_years: 20.0
+    max_missing_pct: 15.0
+    max_contiguous_gap_days: 120
+    min_stations: 1
+    require_spatial_distribution: true
+    require_hydrological_representativeness: true
+    require_metadata_change_audit: true
+
+# Tassonomia epistemica ordinata dal piu' osservazionale (rango 1) al piu' simulato (rango 5).
+# Regola di non-promozione: un output derivato non puo' avere rango inferiore al peggior input.
+epistemic_classes:
+  - "DIRECT_OBSERVATION"
+  - "OFFICIAL_DERIVED_PRODUCT"
+  - "MODELLED_INDICATOR"
+  - "STATISTICAL_ESTIMATE"
+  - "SIMULATION_OR_SCENARIO"
+
+drivers:
+  fluvial_flood:
+    phase: 3
+    native_support: "vector_hazard_polygons_and_basins"
+    crosswalk_profile: "fluvial_pluvial_flood_hazard_area"
+    target_epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    validation_status: "UNVALIDATED"
+  pluvial_flood:
+    phase: 3
+    native_support: "grid_and_rain_gauges"
+    crosswalk_profile: "precipitation_and_meteo_drought"
+    target_epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    validation_status: "UNVALIDATED"
+  meteorological_drought:
+    phase: 3
+    native_support: "grid_and_meteo_stations"
+    crosswalk_profile: "precipitation_and_meteo_drought"
+    target_epistemic_class: "MODELLED_INDICATOR"
+    validation_status: "UNVALIDATED"
+  hydrological_drought:
+    phase: 3
+    native_support: "hydrometric_stations_and_basins"
+    crosswalk_profile: "hydrological_runoff_and_water_balance"
+    target_epistemic_class: "DIRECT_OBSERVATION"
+    validation_status: "UNVALIDATED"
+  chronic_water_stress:
+    phase: 3
+    native_support: "hydrographic_districts_and_basins"
+    crosswalk_profile: "chronic_water_stress_index"
+    target_epistemic_class: "MODELLED_INDICATOR"
+    validation_status: "UNVALIDATED"
+  economic_exposure:
+    phase: 3
+    native_support: "LAU_and_OMI_zones"
+    crosswalk_profile: "economic_enterprise_exposure_asia"
+    target_epistemic_class: "STATISTICAL_ESTIMATE"
+    validation_status: "UNVALIDATED"
+  vulnerability:
+    phase: 3
+    native_support: "land_cover_and_asset_classes"
+    crosswalk_profile: "real_estate_exposure_omi"
+    target_epistemic_class: "MODELLED_INDICATOR"
+    validation_status: "UNVALIDATED"
+  economic_losses:
+    phase: 4
+    native_support: "historical_events_LAU_NUTS3"
+    crosswalk_profile: "economic_enterprise_exposure_asia"
+    target_epistemic_class: "STATISTICAL_ESTIMATE"
+    validation_status: "UNVALIDATED"

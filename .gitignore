@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Heavy empirical datasets are NEVER committed directly to Git.
+# Only provenance manifests (*.manifest.json), schemas, READMEs, and small test fixtures in data/synthetic/ are tracked.
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/**/*.manifest.json
+
+data/intermediate/*
+!data/intermediate/.gitkeep
+!data/intermediate/**/*.manifest.json
+
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/**/*.manifest.json
+
+# Generated outputs
+outputs/*
+!outputs/.gitkeep
+
+# Secrets & API keys (e.g. Copernicus CDS)
+.env
+.cdsapirc

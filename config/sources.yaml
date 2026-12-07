@@ -1,0 +1,412 @@
+# Inventario machine-readable delle fonti ufficiali (19 core + 3 integrative approvate = 22)
+# Distinzione rigorosa delle fasi di verifica (SourceVerificationStage):
+#   catalogued_only -> portal_probed -> downloaded -> inspected -> verified | rejected_unavailable
+# Nessuna fonte ha dataset_verified: true prima di aver superato integralmente il Gate di Fattibilita' Fase 1.
+
+schema_version: "2.3.0"
+phase_status: "phase_0_closed_entering_phase_1_feasibility"
+last_http_probe_utc: "2026-12-07T16:37:48Z"
+
+allowed_access_modes:
+  - "open_api"
+  - "open_download"
+  - "cds_api_key"
+  - "authenticated_manual"
+  - "open_download_or_request"
+  - "open_download_fragmented"
+  - "open_download_aggregate_only"
+
+allowed_probe_statuses:
+  - "portal_reachable_html"
+  - "generic_homepage_only"
+  - "unreachable_at_probe"
+  - "not_yet_probed"
+  - "machine_endpoint_verified"
+
+allowed_verification_stages:
+  - "catalogued_only"
+  - "portal_probed"
+  - "downloaded"
+  - "inspected"
+  - "verified"
+  - "rejected_unavailable"
+
+sources:
+  GEO_ISTAT_BOUNDARIES:
+    source_group: core_19
+    driver: geography_admin
+    provider: ISTAT
+    name: Confini delle unita amministrative a fini statistici
+    url: https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/
+    access_mode: open_download
+    license: CC-BY-4.0
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: LAU_NUTS3_NUTS2
+    temporal_coverage_expected: "1991-2025"
+    pilot_phase1_role: "required_both_pilots"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (landing page 2018; URL diretto archivio ISTAT 2025 da verificare nel Gate Fase 1)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  GEO_ISPRA_DISTRICTS:
+    source_group: core_19
+    driver: geography_hydro
+    provider: ISPRA / SINANET / WISE
+    name: Distretti Idrografici e Bacini/Sottobacini ufficiali (D.Lgs. 152/2006)
+    url: https://www.isprambiente.gov.it/
+    access_mode: open_download
+    license: CC-BY-4.0
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: hydrographic_district_basin_subbasin
+    temporal_coverage_expected: "WFD cycles"
+    pilot_phase1_role: "required_both_pilots_for_official_Secchia_Sele_boundaries"
+    endpoint_probe_status: generic_homepage_only
+    endpoint_probe_detail: "HTTP 200 su homepage generica ISPRA (/it); endpoint diretto geometrie WISE/SINANET/ABD da verificare nel Gate Fase 1"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  GEO_EU_DEM:
+    source_group: core_19
+    driver: topography
+    provider: Copernicus / ESA
+    name: Copernicus DEM GLO-30 / EU-DEM
+    url: https://dataspace.copernicus.eu/
+    access_mode: open_api
+    license: Copernicus-Open
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: "30m"
+    temporal_coverage_expected: "static"
+    pilot_phase1_role: "required_both_pilots"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (portale CDSE; API STAC/OData da verificare nel Gate Fase 1)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_FLUVIAL_IDROGEO:
+    source_group: core_19
+    driver: fluvial_flood
+    provider: ISPRA
+    name: Mosaicatura nazionale pericolosita idraulica IdroGEO (D.Lgs. 49/2010)
+    url: https://idrogeo.isprambiente.it/
+    access_mode: open_download
+    license: CC-BY-SA-4.0
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: vector_P1_P2_P3
+    temporal_coverage_expected: "PGRA cycles"
+    pilot_phase1_role: "required_both_pilots"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (redirect -> /app/; endpoint Open Data/WFS da verificare nel Gate Fase 1)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_FLUVIAL_ABD:
+    source_group: core_19
+    driver: fluvial_flood
+    provider: Autorita di Bacino Distrettuali (AdBPo per ITB; AdB Appennino Meridionale per ITF)
+    name: Cartografie di dettaglio PGRA e geometrie ufficiali bacini pilota
+    url: https://www.adbpo.it/
+    access_mode: open_download_fragmented
+    license: open_institutional_tbd
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: basin_and_subbasin_detail
+    temporal_coverage_expected: "PGRA cycles"
+    pilot_phase1_role: "required_both_pilots_split_AdBPo_and_AdBAM"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html su AdBPo; portale AdB Appennino Meridionale (distrettoappenninomeridionale.it) da verificare nel Gate Fase 1"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_PLUVIAL_ERA5LAND:
+    source_group: core_19
+    driver: pluvial_flood
+    provider: Copernicus CDS / ECMWF
+    name: ERA5-Land hourly and monthly reanalysis
+    url: https://cds.climate.copernicus.eu/
+    access_mode: cds_api_key
+    license: Copernicus-License
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: "0.1deg (~9km)"
+    temporal_coverage_expected: "1950-present"
+    pilot_phase1_role: "required_both_pilots_requires_cdsapirc"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (portale CDS; download API richiede account gratuito + chiave .cdsapirc)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_METEO_SCIA_ARPA:
+    source_group: core_19
+    driver: meteorological_drought_and_pluvial
+    provider: ISPRA SCIA / ARPAE (ITB Secchia) / Centro Funzionale Campania-Basilicata (ITF Sele)
+    name: Serie storiche stazioni pluviometriche e meteorologiche
+    url: https://www.scia.isprambiente.it/
+    access_mode: open_download_or_request
+    license: CC-BY-4.0_or_regional_open
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: point_stations
+    temporal_coverage_expected: "1961-present"
+    pilot_phase1_role: "required_both_pilots_key_feasibility_gate"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html su SCIA; endpoint regionali ARPAE Dext3r (Secchia) e Regione Campania/Basilicata (Sele) da verificare nel Gate Fase 1"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_DROUGHT_EDO:
+    source_group: core_19
+    driver: meteorological_drought
+    provider: JRC / Copernicus
+    name: European Drought Observatory (SPI/SPEI/SMA)
+    url: https://drought.emergency.copernicus.eu/
+    access_mode: open_download
+    license: CC-BY-4.0
+    epistemic_class: MODELLED_INDICATOR
+    spatial_resolution: "5km_grid"
+    temporal_coverage_expected: "1981-present"
+    pilot_phase1_role: "required_both_pilots"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (URL aggiornato dopo redirect da edo.jrc.ec.europa.eu)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_HYDRO_ARPA_ISPRA:
+    source_group: core_19
+    driver: hydrological_drought
+    provider: ARPAE (ITB Secchia) / Centro Funzionale Campania-Basilicata (ITF Sele) / ISPRA-HIS
+    name: Serie idrometriche e portate fluviali
+    url: https://www.isprambiente.gov.it/
+    access_mode: open_download_fragmented
+    license: open_institutional_tbd
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: hydrometric_stations
+    temporal_coverage_expected: "station_dependent"
+    pilot_phase1_role: "required_both_pilots_key_feasibility_gate"
+    endpoint_probe_status: generic_homepage_only
+    endpoint_probe_detail: "HTTP 200 su homepage generica ISPRA (/it); endpoint stazioni idrometriche Secchia e Sele da verificare nel Gate Fase 1"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_STRESS_BIGBANG:
+    source_group: core_19
+    driver: chronic_water_stress
+    provider: ISPRA / SISTAN
+    name: Bilancio idrologico BIGBANG e WEI+
+    url: https://www.isprambiente.gov.it/
+    access_mode: open_download
+    license: CC-BY-4.0_SISTAN
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: "1km_grid_and_districts"
+    temporal_coverage_expected: "1951-present"
+    pilot_phase1_role: "required_both_pilots"
+    endpoint_probe_status: generic_homepage_only
+    endpoint_probe_detail: "HTTP 200 su homepage generica ISPRA (/it); URL diretto dataset BIGBANG/WEI+ da verificare nel Gate Fase 1"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  HAZ_STRESS_AQUEDUCT:
+    source_group: core_19
+    driver: chronic_water_stress
+    provider: World Resources Institute
+    name: WRI Aqueduct 4.0 Water Risk Atlas
+    url: https://www.wri.org/data/aqueduct-global-maps-40-data
+    access_mode: open_download
+    license: CC-BY-4.0
+    epistemic_class: MODELLED_INDICATOR
+    spatial_resolution: HydroBASINS_L6
+    temporal_coverage_expected: "baseline_and_scenarios"
+    pilot_phase1_role: "benchmark_only_both_pilots"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (pagina dataset WRI; link diretto .gdb/.gpkg da verificare nel Gate Fase 1)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  EXP_ISTAT_ASIA:
+    source_group: core_19
+    driver: economic_exposure
+    provider: ISTAT
+    name: Archivio Statistico Imprese Attive (ASIA) via I.Stat SDMX
+    url: https://esploradati.istat.it/
+    access_mode: open_api
+    license: CC-BY-4.0
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: LAU_and_NUTS3
+    temporal_coverage_expected: "annual"
+    pilot_phase1_role: "required_both_pilots"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (redirect -> /databrowser/; endpoint SDMX REST da verificare nel Gate Fase 1)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  EXP_ISTAT_CENSUS_ACCOUNTS:
+    source_group: core_19
+    driver: economic_exposure
+    provider: ISTAT
+    name: Censimento Popolazione/Edifici e Conti Territoriali
+    url: https://esploradati.istat.it/
+    access_mode: open_api
+    license: CC-BY-4.0
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: LAU_and_NUTS3
+    temporal_coverage_expected: "census_and_annual"
+    pilot_phase1_role: "required_both_pilots"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (redirect -> /databrowser/; endpoint SDMX REST e sezioni censimento da verificare nel Gate Fase 1)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  EXP_ADE_OMI:
+    source_group: core_19
+    driver: economic_exposure
+    provider: Agenzia delle Entrate
+    name: Quotazioni Immobiliari OMI (Forniture dati OMI)
+    url: https://www.agenziaentrate.gov.it/
+    access_mode: authenticated_manual
+    license: AdE-OMI-Attribution
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: OMI_zone_sub_municipal
+    temporal_coverage_expected: "2004-present_semiannual"
+    pilot_phase1_role: "required_both_pilots_authenticated_raw"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (redirect -> /portale/; download massivo raw richiede area riservata Fisconline/Entratel)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  VULN_CLC_ISPRA_LAND:
+    source_group: core_19
+    driver: vulnerability
+    provider: Copernicus / ISPRA
+    name: CORINE Land Cover e Consumo di Suolo ISPRA
+    url: https://land.copernicus.eu/
+    access_mode: open_download
+    license: Copernicus_and_CC-BY
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: "10m_to_100m"
+    temporal_coverage_expected: "periodic_and_annual"
+    pilot_phase1_role: "required_both_pilots_for_crosswalk_supports"
+    endpoint_probe_status: unreachable_at_probe
+    endpoint_probe_detail: "HTTP 503 Service Temporarily Unavailable al probe del 2026-12-07; verificare ripresa o endpoint ISPRA Consumo di Suolo nel Gate Fase 1"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  VULN_JRC_CURVES:
+    source_group: core_19
+    driver: vulnerability
+    provider: European Commission JRC
+    name: Global Flood Depth-Damage Functions (Huizinga et al.)
+    url: https://publications.jrc.ec.europa.eu/
+    access_mode: open_download
+    license: CC-BY-4.0
+    epistemic_class: MODELLED_INDICATOR
+    spatial_resolution: national_sector_curves
+    temporal_coverage_expected: "reference_method"
+    pilot_phase1_role: "deferred_to_phase_3_4"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html (redirect -> /repository/home; DOI/allegato Huizinga 2017 da fissare)"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  LOSS_HANZE:
+    source_group: core_19
+    driver: economic_losses
+    provider: 4TU.ResearchData / Paprotny et al.
+    name: HANZE v2.1 Historical Flood Database
+    url: https://data.4tu.nl/
+    access_mode: open_download
+    license: CC-BY-4.0
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: event_NUTS3
+    temporal_coverage_expected: "1870-2020"
+    pilot_phase1_role: "deferred_to_phase_4_loss_feasibility"
+    endpoint_probe_status: unreachable_at_probe
+    endpoint_probe_detail: "TimeoutError (15s) al probe del 2026-12-07 su data.4tu.nl"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  LOSS_ISPRA_RENDIS_DPC:
+    source_group: core_19
+    driver: economic_losses
+    provider: ISPRA / Dipartimento Protezione Civile / CNR-IRPI
+    name: ReNDiS, Ordinanze Emergenza DPC e Polaris
+    url: https://www.rendis.isprambiente.it/
+    access_mode: open_download
+    license: open_institutional
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: event_LAU_NUTS3
+    temporal_coverage_expected: "multi_decadal"
+    pilot_phase1_role: "deferred_to_phase_4_loss_feasibility"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html su ReNDiS; portali DPC e CNR-IRPI Polaris da sondare separatamente"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  LOSS_IVASS_ANIA:
+    source_group: core_19
+    driver: economic_losses
+    provider: IVASS / ANIA
+    name: Statistiche sinistri catastrofi naturali
+    url: https://www.ivass.it/
+    access_mode: open_download_aggregate_only
+    license: public_report_aggregate
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: national_and_NUTS2
+    temporal_coverage_expected: "annual"
+    pilot_phase1_role: "deferred_to_phase_4_aggregate_benchmark"
+    endpoint_probe_status: portal_reachable_html
+    endpoint_probe_detail: "HTTP 200 text/html su IVASS; solo report aggregati pubblici, non microdati"
+    verification_stage: portal_probed
+    dataset_verified: false
+
+  # --- 3 Fonti integrative approvate con ruoli epistemici distinti ---
+
+  EXP_ADE_CATASTO_2025:
+    source_group: integrative_approved
+    driver: economic_exposure
+    provider: Agenzia delle Entrate
+    name: Statistiche Catastali (Gruppi A-F, es. Tabelle2025.zip)
+    url: https://www.agenziaentrate.gov.it/portale/web/guest/schede/fabbricatiterreni/omi/pubblicazioni/statistiche-catastali
+    access_mode: open_download
+    license: AdE-Attribution
+    epistemic_class: DIRECT_OBSERVATION
+    spatial_resolution: NUTS3_cap_noncap
+    temporal_coverage_expected: "annual"
+    pilot_phase1_role: "phase1_complementary_exposure_non_market_value"
+    usage_constraint: "Indicatore amministrativo complementare di consistenza/struttura; NON e' valore di mercato ne' valore assicurabile."
+    endpoint_probe_status: not_yet_probed
+    endpoint_probe_detail: "Approvata per inclusione in Fase 1; verifica URL diretto e download nel Gate di Fattibilita' Fase 1"
+    verification_stage: catalogued_only
+    dataset_verified: false
+
+  VAL_COPERNICUS_EMS:
+    source_group: integrative_approved
+    driver: validation_backtesting
+    provider: Copernicus Emergency Management Service (JRC)
+    name: Copernicus EMS Rapid Mapping (impronte eventi alluvionali mappati)
+    url: https://mapping.emergency.copernicus.eu/
+    access_mode: open_download
+    license: Copernicus-EMS-Open
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: event_flood_extent_vector
+    temporal_coverage_expected: "activated_major_events_only"
+    pilot_phase1_role: "later_event_backtesting_no_frequency_estimation"
+    usage_constraint: "Esclusivamente backtesting e validazione di eventi effettivamente mappati; vietato usarla per stimare frequenze o tempi di ritorno."
+    endpoint_probe_status: not_yet_probed
+    endpoint_probe_detail: "Approvata per inclusione successiva (backtesting/validazione); non richiesta per il Gate iniziale di Fase 1"
+    verification_stage: catalogued_only
+    dataset_verified: false
+
+  GEO_INGV_TINITALY_10M:
+    source_group: integrative_approved
+    driver: topography
+    provider: INGV
+    name: TINITALY DTM 10 m
+    url: https://tinitaly.pi.ingv.it/
+    access_mode: open_download
+    license: CC-BY-4.0
+    epistemic_class: OFFICIAL_DERIVED_PRODUCT
+    spatial_resolution: "10m"
+    temporal_coverage_expected: "static_v1.1"
+    pilot_phase1_role: "optional_pilot_topographic_sensitivity_vs_copernicus_dem"
+    usage_constraint: "Opzionale sul solo pilota per analisi di sensibilita' topografica confrontata con Copernicus DEM 30m."
+    endpoint_probe_status: not_yet_probed
+    endpoint_probe_detail: "Approvata come opzionale sul pilota; verifica download piastrelle Secchia/Sele nel Gate Fase 1 se attivata"
+    verification_stage: catalogued_only
+    dataset_verified: false

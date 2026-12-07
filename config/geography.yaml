@@ -1,0 +1,209 @@
+# Configurazione geografica multi-scala (Fase 0 — Chiusura Controllata)
+# Distingue rigorosamente regione, distretto idrografico, bacino e sottobacino,
+# verificando la coerenza relazionale tra i livelli.
+
+schema_version: "2.3.0"
+
+crs:
+  area_metric: "EPSG:3035"
+  local_projected: "EPSG:32632"
+  interchange_geographic: "EPSG:4326"
+
+administrative:
+  canonical_vintage: "ISTAT_2025"
+  primary_unit: "LAU"
+  key_columns:
+    municipality: "pro_com"
+    province: "cod_prov"
+    region: "cod_reg"
+    cadastral: "belfiore_code"
+  require_historical_code_crosswalk: true
+  forbid_hardcoded_province_lookup: true  # Lezione v1: usare sempre tabelle ufficiali ISTAT versionate
+
+hydrographic:
+  framework: "WFD_2000_60_EC_DLGS_152_2006_ART64_L221_2015"
+  hierarchy_levels:
+    - "region"
+    - "district"
+    - "basin"
+    - "subbasin"
+  hierarchy_cardinality_rules:
+    subbasin_to_basin: "many_to_one"
+    basin_to_district: "many_to_one"
+    region_to_district: "many_to_many"
+  key_columns:
+    district: "district_id"
+    basin: "basin_id"
+    subbasin: "subbasin_id"
+  national_districts_count: 7
+  historical_classification_note: >-
+    La precedente ripartizione normativa prevedeva 8 distretti idrografici, includendo
+    il distretto del Serchio (codice storico WISE: ITD). A seguito del riordino
+    dell'art. 64 del D.Lgs. 152/2006 (L. 221/2015), il Serchio e' stato accorpato
+    nel distretto dell'Appennino Settentrionale (ITC) e i distretti vigenti sono 7.
+  note_itn_prefix: >-
+    ITN non e' un Distretto Idrografico RBD ma un prefisso tecnico WISE/ISPRA
+    usato per codificare specifici sottobacini e corpi idrici.
+  deprecated_historical_district_ids:
+    - id: "ITD"
+      name: "Serchio (storico, soppresso e confluito in ITC ex L. 221/2015)"
+  districts:
+    - id: "ITA"
+      name: "Alpi Orientali"
+    - id: "ITB"
+      name: "Fiume Po"
+    - id: "ITC"
+      name: "Appennino Settentrionale"
+    - id: "ITE"
+      name: "Appennino Centrale"
+    - id: "ITF"
+      name: "Appennino Meridionale"
+    - id: "ITG"
+      name: "Sardegna"
+    - id: "ITH"
+      name: "Sicilia"
+
+pilot_area:
+  enabled_first: true
+  selected_option: 3
+  selected_option_label: "Due sottobacini appartenenti a distretti idrografici differenti (verifica trasferibilita' del metodo)"
+  decision_status: "approved_option_3"
+  subbasin_selection_status: "pending_data_feasibility"
+  forbid_ambiguous_admin_hydro_labels: true
+  regional_district_overlap_note: >-
+    Le regioni amministrative non coincidono con i distretti idrografici (es. la Regione
+    Emilia-Romagna, cod_reg='08', interseca ITB, ITC e marginalmente ITE). Ogni unita'
+    pilota e' delimitata mediante geometria idrografica ufficiale del sottobacino.
+  candidate_subbasins:
+    - candidate_id: "PILOT_ITB_SECCHIA"
+      subbasin_name: "Secchia"
+      district_id: "ITB"
+      district_name: "Fiume Po"
+      basin_id: "ITB_PO"
+      subbasin_id: "ITB_PO_SECCHIA"
+      boundary_status: "official_geometry_pending_phase1"
+      feasibility_status: "pending_data_feasibility"
+      replacement_rule: "Se non supera i requisiti minimi di dati idrometrici, pluviometrici, geografici ed economici, sostituire con altro sottobacino del distretto ITB."
+    - candidate_id: "PILOT_ITF_SELE"
+      subbasin_name: "Sele"
+      district_id: "ITF"
+      district_name: "Appennino Meridionale"
+      basin_id: "ITF_SELE"
+      subbasin_id: "ITF_SELE_MAIN"
+      boundary_status: "official_geometry_pending_phase1"
+      feasibility_status: "pending_data_feasibility"
+      replacement_rule: "Se non supera i requisiti minimi di dati idrometrici, pluviometrici, geografici ed economici, sostituire con altro sottobacino del distretto ITF."
+
+crosswalk:
+  atomic_intersection: "LAU_x_SUBBASIN"
+  forbid_centroid_only_join: true
+  forbid_silent_nearest_basin_fallback: true
+  require_physical_support_plausibility: true
+  require_maup_sensitivity_evaluation: true
+  maup_required_dimensions:
+    - "scale_effect"
+    - "zoning_effect"
+    - "weighting_variable_effect"
+  hazard_p3_p2_p1_procedure:
+    - "verify_source_class_semantics"
+    - "declare_priority_or_classification_rule"
+    - "build_mutually_exclusive_geometries"
+    - "compute_territorial_shares"
+    - "verify_sum_le_1_and_track_unclassified_share"
+  mass_conservation_tolerance: 1.0e-6
+  weight_proportionality_tolerance: 1.0e-6
+  bounds_tolerance: 1.0e-9
+  methodological_caveat: >-
+    La conservazione della massa e la proporzionalita' al supporto fisico sono condizioni
+    necessarie ma NON sufficienti: la proporzionalita' dipende dalla natura specifica di
+    ciascuna variabile (mai ripartire automaticamente per sola superficie fisica) e va
+    sempre accompagnata dalla verifica di sensibilita' alla scala geografica (MAUP).
+  allowed_weight_bases:
+    - "area"
+    - "hydrological_contributing_area"
+    - "flood_hazard_polygon_area"
+    - "population_census_cells"
+    - "residential_commercial_built_up_area"
+    - "industrial_commercial_land_cover"
+    - "agricultural_land_cover_area"
+  variable_profiles:
+    precipitation_and_meteo_drought:
+      variable_nature: "intensive"
+      weight_basis: "area"
+      support_layer: "terrestrial_surface_EPSG3035_with_spatial_interpolation"
+      zero_support_rule: "weight=0 su specchi d'acqua esterni o celle fuori dominio terrestre"
+      intra_cell_assumption: "campo meteorologico interpolato (es. Thiessen/IDW/kriging su stazioni o griglia ERA5-Land) mediato su superficie terrestre"
+      maup_sensitivity_check: "confronto media areale vs ponderazione orografica/altimetrica su bacini montani"
+      direction: "grid_or_subbasin_to_LAU_and_district"
+      conservation_check: "convex_weights_sum_to_1_and_bounds_preserved"
+      rationale: "Grandezze meteorologiche areali richiedono supporto spaziale e metodo di interpolazione appropriato."
+    hydrological_runoff_and_water_balance:
+      variable_nature: "extensive"
+      weight_basis: "hydrological_contributing_area"
+      support_layer: "drainage_subbasin_contributing_area_EPSG3035"
+      zero_support_rule: "weight=0 fuori dall'area drenante effettiva del sottobacino"
+      intra_cell_assumption: "deflusso specifico proporzionale all'area contribuente all'interno del sottobacino elementare"
+      maup_sensitivity_check: "riconciliazione volumi aggregati di sottobacino rispetto alle sezioni idrometriche di chiusura"
+      direction: "subbasin_to_basin_and_district"
+      conservation_check: "exact_mass_conservation_and_weights_sum_to_1"
+      rationale: "Volumi di deflusso e risorsa rinnovabile (BIGBANG) devono conservare integralmente il volume idrico di sottobacino e bacino."
+    chronic_water_stress_index:
+      variable_nature: "intensive"
+      weight_basis: "hydrological_contributing_area"
+      support_layer: "drainage_subbasin_contributing_area_EPSG3035"
+      zero_support_rule: "weight=0 su poligoni senza copertura idrologica (mai sostituire con 0.0)"
+      intra_cell_assumption: "pressione idrica definita sul bilancio di sottobacino; l'aggregazione a LAU riflette l'esposizione territoriale al bacino"
+      maup_sensitivity_check: "confronto tra aggregazione per area drenante e per prelievo/domanda idrica settoriale"
+      direction: "subbasin_to_district_and_LAU"
+      conservation_check: "convex_weights_sum_to_1_and_bounds_preserved"
+      rationale: "Rapporti di pressione idrica (WEI+, Aqueduct) sono grandezze intensive definite su bacini drenanti; vietato il join sul solo centroide."
+    fluvial_pluvial_flood_hazard_area:
+      variable_nature: "extensive"
+      weight_basis: "flood_hazard_polygon_area"
+      support_layer: "mutually_exclusive_P3_P2_P1_polygons_EPSG3035"
+      zero_support_rule: "weight=0 fuori dai poligoni ufficiali di pericolosita' idraulica (P3/P2/P1 mutuamente esclusivi: P3+P2+P1 <= 1)"
+      intra_cell_assumption: "nessuna ipotesi di omogeneita' richiesta per la pura estensione areale P3/P2/P1; sovrapposizioni rimosse gerarchicamente (P3 > P2 > P1)"
+      maup_sensitivity_check: "verifica esatta somma superfici intersecate vs totali ufficiali IdroGEO/ABD e controllo assenza doppio conteggio"
+      direction: "hazard_polygon_to_LAU_x_SUBBASIN"
+      conservation_check: "exact_mass_conservation_mutually_exclusive_P3_P2_P1"
+      rationale: "Gli indicatori di pericolosita' richiedono geometrie e supporti specifici del fenomeno, senza sovrapposizioni."
+    demographic_exposure:
+      variable_nature: "extensive"
+      weight_basis: "population_census_cells"
+      support_layer: "istat_census_sections_or_population_grid"
+      zero_support_rule: "weight=0 su sezioni/celle con popolazione residente osservata pari a 0"
+      intra_cell_assumption: "distribuzione demografica uniforme solo all'interno della sezione di censimento o cella demografica elementare"
+      maup_sensitivity_check: "confronto disaggregazione su sezioni di censimento vs edificato residenziale ISPRA vs superficie comunale"
+      direction: "LAU_to_LAU_x_SUBBASIN_and_hazard_zones"
+      conservation_check: "exact_mass_conservation_population"
+      rationale: "La popolazione segue la distribuzione demografica effettiva, mai la sola superficie amministrativa."
+    real_estate_exposure_omi:
+      variable_nature: "extensive"
+      weight_basis: "residential_commercial_built_up_area"
+      support_layer: "omi_zones_intersected_with_ispra_built_up_10m"
+      zero_support_rule: "weight=0 su superfici non edificate (suolo naturale, agricolo, boschivo, idrico)"
+      intra_cell_assumption: "densita' di stock immobiliare proporzionale alla superficie edificata all'interno della stessa zona OMI"
+      maup_sensitivity_check: "confronto stock ripartito su edificato 10m vs ripartizione su zone OMI intere (quantificazione bias MAUP)"
+      direction: "OMI_zone_and_LAU_to_LAU_x_SUBBASIN"
+      conservation_check: "exact_mass_conservation_stock_and_bounds_on_unit_prices"
+      rationale: "Lo stock immobiliare segue la distribuzione dell'edificato e delle zone OMI, separando stock estensivo da quotazioni intensive EUR/m2."
+    economic_enterprise_exposure_asia:
+      variable_nature: "extensive"
+      weight_basis: "industrial_commercial_land_cover"
+      support_layer: "corine_and_ispra_industrial_commercial_artificial_surfaces"
+      zero_support_rule: "weight=0 su boschi, rilievi, corpi idrici e superfici agricole/non produttive"
+      intra_cell_assumption: "unita' locali e addetti comunali concentrati sulle superfici produttive/commerciali in assenza di coordinate aziendali puntuali"
+      maup_sensitivity_check: "confronto tra pesi su superfici produttive CORINE/ISPRA, consistenze Catasto D e ripartizione areale naive (quantificazione errore MAUP)"
+      direction: "LAU_and_NUTS3_to_LAU_x_SUBBASIN"
+      conservation_check: "exact_mass_conservation_local_units_and_employees"
+      rationale: "Il valore economico e le unita' locali seguono la distribuzione dell'esposizione economica/produttiva, mai la sola superficie territoriale."
+    agricultural_drought_exposure:
+      variable_nature: "extensive"
+      weight_basis: "agricultural_land_cover_area"
+      support_layer: "corine_and_ispra_agricultural_land_cover"
+      zero_support_rule: "weight=0 su aree urbane, industriali, rocciose e superfici forestali non agricole"
+      intra_cell_assumption: "esposizione agricola proporzionale alla superficie agricola utilizzata dentro l'intersezione LAU x Sottobacino"
+      maup_sensitivity_check: "confronto superficie agricola totale vs colture irrigue ove disponibili"
+      direction: "LAU_to_LAU_x_SUBBASIN"
+      conservation_check: "exact_mass_conservation_agricultural_area"
+      rationale: "La superficie agricola esposta segue esclusivamente il supporto agricolo effettivo."
