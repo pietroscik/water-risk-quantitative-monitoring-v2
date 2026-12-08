@@ -2,14 +2,19 @@
 # Ogni prodotto derivato in data/processed/ DEVE avere una catena verificabile a 4 stadi:
 #   1. official_source: URL, versione, licenza, SHA-256 della sorgente ufficiale
 #   2. raw_acquisition: file immutato, manifest, timestamp UTC, dimensione, confini di ritaglio
-#   3. versioned_transformation: script, rule_id, algoritmo, parametri, ambiente, test riproducibilita'
-#   4. derived_product: file derivato, manifest, SHA-256, CRS, statistiche, audit, limiti di governance
+#   3. versioned_transformation: distinzione esplicita tra
+#        - historical_generator (commit + script + imported_generator_modules che hanno prodotto il GPKG)
+#        - reproduction_implementation (implementazione attuale equivalente, NON confusa col generatore storico)
+#        - verifier (script read-only di verifica/audit, separato dal generatore)
+#   4. derived_product: file derivato, manifest, SHA-256 (identita' binaria distinta dall'equivalenza geometrica),
+#      dimensione, CRS, statistiche, criteri di accettazione, audit, limiti di governance
 #
-# Governance: l'iscrizione nel registro attesta tracciabilita' e integrita' geometrica/topologica,
+# Governance: l'iscrizione nel registro attesta tracciabilita' codice-dati e integrita' geometrica/topologica,
 # NON la promozione della fonte a dataset_verified: true ne' la validazione scientifica dei modelli.
 
-schema_version: "1.0.0"
+schema_version: "1.2.0"
 governance_scope: "traceable_derived_products_only_not_scientific_validation"
+code_hash_method: "canonical_lf_sha256 (UTF-8 with CRLF normalized to LF for Windows/Linux CI parity)"
 
 transformations:
   pai_frane_2025_secchia_exclusive_v1:
@@ -32,16 +37,43 @@ transformations:
           manifest: "data/raw/phase1_geometries/adbpo/AdbPo_sottobac_12nov13_UTMED50.SHP.manifest.json"
           sha256: "0081c8ce898175153c961b17489082559048f21109ff99f8945a17a00c394f07"
     versioned_transformation:
-      script: "scripts/phase1_close_pai2025_audit.py"
+      algorithm_id: "PAI_PRECEDENCE_EXCLUSIVE_DECOMPOSITION"
+      algorithm_version: "1.0.0"
+      historical_generator:
+        generating_commit_sha: "222849721eee31f0078cb2b1944284876a42c9d4"
+        script: "scripts/phase1_close_pai2025_audit.py"
+        canonical_lf_sha256: "8440db17d0921b50fb019decb598269ee0d3878e84decb458edd8eb23e2fab23"
+        imported_generator_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+      reproduction_implementation:
+        same_as_historical_generator: true
+        script: "scripts/phase1_close_pai2025_audit.py"
+        canonical_lf_sha256: "8440db17d0921b50fb019decb598269ee0d3878e84decb458edd8eb23e2fab23"
+        imported_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+      verifier:
+        role: "read_only_gate_and_manifest_verifier"
+        script: "scripts/check_phase0_gates.py"
+        canonical_lf_sha256: "155fbaa91e5588f8115f16d9cea0529c4b5f2eb6751a9db4a2d4c861e8c6eb55"
+        modifies_geopackage: false
       rule_id: "PAI_PRECEDENCE_V1"
       algorithm: "shapely.make_valid + positive_area_polygonal_extraction + deterministic_precedence_difference"
       exclusivity_or_precedence_rule: "Molto elevata P4 > Elevata P3 > Media P2 > Moderata P1 > Aree di attenzione AA"
       parameters:
         crs: "EPSG:3035"
+        geometric_precision: "IEEE-754_double_floating_point"
         basin_filter: "Secchia (CODBAC 001086)"
       environment:
         python_requires: ">=3.11"
-        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+        dependency_versions:
+          python: "3.13.5"
+          geopandas: "1.1.1"
+          shapely: "2.1.2"
+          geos: "3.13.1"
+          pyproj: "3.7.2"
+          pyogrio: "0.11.1"
       reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
     derived_product:
       derived_file: "data/processed/phase1_gate13_derived/pai_frane_2025_secchia_exclusive_v1.gpkg"
@@ -57,6 +89,11 @@ transformations:
         sum_exclusive_classes_km2: 377.033283
         reassigned_overlap_m2: 46.003
         empty_geometries_after_repair_count: 2
+      acceptance_criteria_results:
+        invalid_geometries_eq_0: "PASS"
+        inter_class_overlap_lt_1e_3_m2: "PASS (0.0 m2)"
+        conservation_diff_m2: 0.0
+        overall_status: "PASS"
       audit_report: "outputs/phase1_pai2025_closure_audit.json"
       limits_and_scope:
         project_convention_not_ispra_original: true
@@ -84,16 +121,43 @@ transformations:
           manifest: "data/raw/phase1_itc_ombrone/sir_toscana_bacini_sottesi_2022.geojson.manifest.json"
           sha256: "d9aff216b8f5997186004a473afafb75b8915661d585f0b0473cbf86ae2c3189"
     versioned_transformation:
-      script: "scripts/phase1_close_pai2025_audit.py"
+      algorithm_id: "PAI_PRECEDENCE_EXCLUSIVE_DECOMPOSITION"
+      algorithm_version: "1.0.0"
+      historical_generator:
+        generating_commit_sha: "222849721eee31f0078cb2b1944284876a42c9d4"
+        script: "scripts/phase1_close_pai2025_audit.py"
+        canonical_lf_sha256: "8440db17d0921b50fb019decb598269ee0d3878e84decb458edd8eb23e2fab23"
+        imported_generator_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+      reproduction_implementation:
+        same_as_historical_generator: true
+        script: "scripts/phase1_close_pai2025_audit.py"
+        canonical_lf_sha256: "8440db17d0921b50fb019decb598269ee0d3878e84decb458edd8eb23e2fab23"
+        imported_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+      verifier:
+        role: "read_only_gate_and_manifest_verifier"
+        script: "scripts/check_phase0_gates.py"
+        canonical_lf_sha256: "155fbaa91e5588f8115f16d9cea0529c4b5f2eb6751a9db4a2d4c861e8c6eb55"
+        modifies_geopackage: false
       rule_id: "PAI_PRECEDENCE_V1"
       algorithm: "shapely.make_valid + positive_area_polygonal_extraction + deterministic_precedence_difference"
       exclusivity_or_precedence_rule: "Molto elevata P4 > Elevata P3 > Media P2 > Moderata P1 > Aree di attenzione AA"
       parameters:
         crs: "EPSG:3035"
+        geometric_precision: "IEEE-754_double_floating_point"
         basin_filter: "Ombrone Grossetano (TOS01005791)"
       environment:
         python_requires: ">=3.11"
-        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+        dependency_versions:
+          python: "3.13.5"
+          geopandas: "1.1.1"
+          shapely: "2.1.2"
+          geos: "3.13.1"
+          pyproj: "3.7.2"
+          pyogrio: "0.11.1"
       reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
     derived_product:
       derived_file: "data/processed/phase1_gate13_derived/pai_frane_2025_ombrone_exclusive_v1.gpkg"
@@ -109,6 +173,11 @@ transformations:
         sum_exclusive_classes_km2: 2370.461055
         reassigned_overlap_m2: 216.817
         empty_geometries_after_repair_count: 195
+      acceptance_criteria_results:
+        invalid_geometries_eq_0: "PASS"
+        inter_class_overlap_lt_1e_3_m2: "PASS (1.4e-5 m2)"
+        conservation_diff_m2: 0.0
+        overall_status: "PASS"
       audit_report: "outputs/phase1_pai2025_closure_audit.json"
       limits_and_scope:
         project_convention_not_ispra_original: true
@@ -136,17 +205,44 @@ transformations:
           manifest: "data/raw/phase1_geometries/adbpo/AdbPo_sottobac_12nov13_UTMED50.SHP.manifest.json"
           sha256: "0081c8ce898175153c961b17489082559048f21109ff99f8945a17a00c394f07"
     versioned_transformation:
-      script: "scripts/phase1_audit_pgra_3domains.py"
+      algorithm_id: "PGRA_AUTONOMOUS_3DOMAIN_DECOMPOSITION"
+      algorithm_version: "1.0.0"
+      historical_generator:
+        generating_commit_sha: "222849721eee31f0078cb2b1944284876a42c9d4"
+        script: "scripts/phase1_audit_pgra_3domains.py"
+        canonical_lf_sha256: "5ee7ea053e706bdfc5d666a45eed2f43b12d7eecbb1edcb83a5892665e1e0a02"
+        imported_generator_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+      reproduction_implementation:
+        same_as_historical_generator: true
+        script: "scripts/phase1_audit_pgra_3domains.py"
+        canonical_lf_sha256: "5ee7ea053e706bdfc5d666a45eed2f43b12d7eecbb1edcb83a5892665e1e0a02"
+        imported_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+      verifier:
+        role: "read_only_gate_and_manifest_verifier"
+        script: "scripts/check_phase0_gates.py"
+        canonical_lf_sha256: "155fbaa91e5588f8115f16d9cea0529c4b5f2eb6751a9db4a2d4c861e8c6eb55"
+        modifies_geopackage: false
       rule_id: "PGRA_GEOMETRIC_DECOMPOSITION_V1"
       algorithm: "autonomous_domain_partition(RP,RSCM,RSP) + geometric_disjoint_decomposition"
       exclusivity_or_precedence_rule: "RP & RSCM: A3=P3, A2=P2\\P3, A1=P1\\(P2 U P3); RSP: A3=P3, A2=P2\\P3, P1=MISSING_NOT_MAPPED_IN_SOURCE (-777 sentinel)"
       parameters:
         crs: "EPSG:3035"
+        geometric_precision: "IEEE-754_double_floating_point"
         domains: ["RP", "RSCM", "RSP"]
         basin_filter: "Secchia (CODBAC 001086)"
       environment:
         python_requires: ">=3.11"
-        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+        dependency_versions:
+          python: "3.13.5"
+          geopandas: "1.1.1"
+          shapely: "2.1.2"
+          geos: "3.13.1"
+          pyproj: "3.7.2"
+          pyogrio: "0.11.1"
       reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
     derived_product:
       derived_file: "data/processed/phase1_gate13_derived/pgra_secchia_3domains_v1.gpkg"
@@ -161,6 +257,10 @@ transformations:
         rsp_p3_u_p2_km2: 828.352154
         rp_inter_rscm_overlap_km2: 0.1016
         pairwise_disjointness_within_domains_m2: 0.0
+      acceptance_criteria_results:
+        within_domain_disjointness_m2: "PASS (0.0 m2)"
+        rsp_p1_missing_explicit: "PASS (NULL, never 0)"
+        overall_status: "PASS_INCOMPLETE_RSP_P1_DOCUMENTED"
       audit_report: "outputs/phase1_pgra_secchia_3domains_audit.json"
       limits_and_scope:
         rsp_p1_missing_not_zero: true
@@ -189,38 +289,89 @@ transformations:
           manifest: "data/raw/phase1_itc_ombrone/sir_toscana_bacini_sottesi_2022.geojson.manifest.json"
           sha256: "d9aff216b8f5997186004a473afafb75b8915661d585f0b0473cbf86ae2c3189"
     versioned_transformation:
-      script: "scripts/phase1_derive_ispra_flood_ombrone_exclusive.py"
+      algorithm_id: "ISPRA_FLOOD_PLANAR_NODED_1MM_EXCLUSIVE"
+      algorithm_version: "1.1.0"
+      historical_generator:
+        generating_commit_sha: "55fcdcd7d82481c7aea8f56b51f804c1ea7dcba1"
+        script: "scripts/phase1_derive_ispra_flood_ombrone_exclusive.py"
+        canonical_lf_sha256: "4575822d6c5421b690f093a19c27abc7d1737275d4c743997a831a568e49c792"
+        imported_generator_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+          - path: "src/water_risk/validation/face_classification.py"
+            canonical_lf_sha256: "ebc69cad1cb01b53c20d1ba03428375621322f6bf5251f9dc5ec0f1e6cecff52"
+      reproduction_implementation:
+        same_as_historical_generator: false
+        script: "scripts/phase1_derive_ispra_flood_ombrone_exclusive.py"
+        canonical_lf_sha256: "bedfb8013c2170016c4cbb9f20622c5fb365d3392d7e611f67fa87bacd65d462"
+        imported_modules:
+          - path: "src/water_risk/contracts.py"
+            canonical_lf_sha256: "895fbc13eff6ea8011f7d6e5199cc82b3a801d36adbdf7812c6877c6fdd2a6a2"
+          - path: "src/water_risk/validation/face_classification.py"
+            canonical_lf_sha256: "c49dac2a6312dfdf83a08de55167f7ff317f1d84e579cbb57ecdd69fa33945d1"
+        note: "Updated after generation (Audit 1.3.1) to rename (0,0,0) face label to UNMAPPED_NON_SCENARIO_FACE_000 and add 4-level governance metadata. NOT the historical generator of c031826b...; verified geometrically equivalent within 1.19e-7 m2 without regenerating the GeoPackage binary."
+      verifier:
+        role: "read_only_integrative_verifier"
+        script: "scripts/phase1_audit_integrative_131.py"
+        canonical_lf_sha256: "05248ef16d0a09808684fa2012ccebc708567580e60f0673c6cc4deea646a5a3"
+        modifies_geopackage: false
       rule_id: "ISPRA_FLOOD_GRID_1MM_EXCLUSIVE_V1"
       algorithm: "set_precision(grid_size=0.001) + unary_union(boundaries)/noding + polygonize + truth_table_classification"
-      exclusivity_or_precedence_rule: "A3 = P3; A2 = P2 \\ P3; A1 = P1 \\ (P2 U P3); EXCLUDED_EXTERIOR_HOLE = (0,0,0)"
+      exclusivity_or_precedence_rule: "Anomaly-resolution precedence rule: A3 = P3; A2 = P2 \\ P3; A1 = P1 \\ (P2 U P3); UNMAPPED_NON_SCENARIO_FACE_000 = (0,0,0)"
       parameters:
         crs: "EPSG:3035"
+        geometric_precision: "0.001 m (1 mm grid)"
         precision_grid_m: 0.001
         basin_filter: "Ombrone Grossetano a Sasso d'Ombrone (TOS01005791)"
       environment:
         python_requires: ">=3.11"
-        geospatial_stack: "geopandas + shapely>=2.0 + pyproj"
+        dependency_versions:
+          python: "3.13.5"
+          geopandas: "1.1.1"
+          shapely: "2.1.2"
+          geos: "3.13.1"
+          pyproj: "3.7.2"
+          pyogrio: "0.11.1"
       reproducibility_test: "tests/reproducibility/test_transformation_registry_and_face_classification.py"
     derived_product:
       derived_file: "data/processed/phase1_gate13_derived/ispra_flood_ombrone_exclusive_v1.gpkg"
       derived_manifest: "data/processed/phase1_gate13_derived/ispra_flood_ombrone_exclusive_v1.gpkg.manifest.json"
       sha256: "c031826b591e41e57a3356fffb8ce00d5af5b098156d1d1084c5396e46ea8c56"
+      previous_uncommitted_draft_sha256: "8c93a0c26f99bcb6ae9529607631477a2b5778981a90ae2aafdaca081edc9e2a"
+      binary_vs_geometric_distinction: "Binary identity is verified by exact SHA-256 (c031826b...); geometric equivalence on recomputation is a separate metric check verified within 1.19e-7 m2."
       size_bytes: 12042240
       crs: "EPSG:3035"
       epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
       statistics:
         total_faces_generated: 43410
         classified_faces_total: 42590
-        excluded_exterior_hole_faces: 820
+        unmapped_non_scenario_faces_000: 820
+        unmapped_000_source_p1_interior_holes: 800
+        unmapped_000_distinct_p1_rings_matched: 795
+        unmapped_000_p1_ring_min_overlap_ratio: 0.999882321929298
+        unmapped_000_enclosed_non_hole_cavities: 2
+        unmapped_000_inter_polygon_voids: 18
         orphan_unclassified_faces: 0
         invalid_geometries_count: 0
         total_inter_band_overlap_m2: 0.0
         sum_exclusive_classes_km2: 442.102525
-        union_delta_vs_raw_m2: 94.1969
+        union_delta_vs_raw_m2: 94.1969388127327
+        arithmetic_reconciliation_max_residual_m2: 2.615519179016701e-08
+      acceptance_criteria_results:
+        invalid_geometries_eq_0: "PASS (0)"
+        inter_class_overlap_lt_1e_3_m2: "PASS (0.0 m2)"
+        orphan_unclassified_faces_eq_0: "PASS (0)"
+        order_invariance_max_area_diff_m2: "PASS (0.0 m2)"
+        zero_residual_delta_reconciliation_m2: "PASS (2.62e-8 m2)"
+        p1_ring_geometric_traceability: "PASS (800 faces across 795/795 P1 rings, min overlap 0.999882)"
+        overall_status: "PASS"
       audit_report: "outputs/phase1_ispra_flood_ombrone_exclusive_v1_audit.json"
+      integrative_audit_131_report: "outputs/phase1_audit_integrative_131_ombrone.json"
+      integrative_audit_131_faces_000_catalog: "outputs/phase1_audit_integrative_131_faces_000_catalog.json"
       limits_and_scope:
-        topological_disjointness_distinct_from_source_nesting: true
-        metric_shift_audited_separately: true
-        geometric_audit_status: "PASS_AUDIT_WITH_DISTRIBUTIONAL_VERIFICATION"
+        topological_validity_not_proof_of_source_nesting: true
+        exclusive_classification_is_anomaly_resolution_rule: true
+        unmapped_000_faces_no_hydrological_dryness_claim: true
+        geometric_audit_status: "PASS_AUDIT_1_3_1_RECONCILED_AND_REPRODUCIBLE"
         dataset_verified: false
         scientific_data_or_model_approved: false

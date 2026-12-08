@@ -73,7 +73,9 @@ from water_risk.contracts import (
     verify_dataset_bundle,
 )
 from water_risk.validation.face_classification import (
+    FOUR_LEVEL_NORMALIZATION_FRAMEWORK,
     TRUTH_TABLE_LABELS,
+    UNMAPPED_FACE_CLASS,
     classify_face_membership,
 )
 
@@ -293,7 +295,7 @@ def derive_exclusive_planar_partition(
         "A3_P3": [],
         "A2_P2_minus_P3": [],
         "A1_P1_minus_P2_U_P3": [],
-        "EXCLUDED_EXTERIOR_HOLE": [],
+        UNMAPPED_FACE_CLASS: [],
     }
     truth_table_areas: dict[tuple[int, int, int], list[float]] = defaultdict(list)
     dropped_zero_faces = 0
@@ -329,9 +331,9 @@ def derive_exclusive_planar_partition(
     u_derived_bands, _, _ = _poly_only(union_all([a3_g, a2_g, a1_g]))
     _log("u_derived_bands ready")
 
-    # Verify excluded (0,0,0) exterior holes genuinely lie outside s3, s2, s1 and derived bands
+    # Verify excluded (0,0,0) unmapped non-scenario faces genuinely lie outside s3, s2, s1 and derived bands
     # (exact on planar-noded faces: an interior point determines face inclusion with O(log N) cost)
-    hole_faces = faces_by_band["EXCLUDED_EXTERIOR_HOLE"]
+    hole_faces = faces_by_band[UNMAPPED_FACE_CLASS]
     prep_derived = prep(u_derived_bands)
     hole_overlap_m2 = 0.0
     for h in hole_faces:
@@ -761,6 +763,7 @@ def main(argv: list[str] | None = None) -> None:
             "precision_grid_m": GRID_SIZE_M,
             "algorithm": ALGORITHM_TEXT,
             "exclusivity_rule": EXCLUSIVITY_RULE_TEXT,
+            "normalization_governance_levels": dict(FOUR_LEVEL_NORMALIZATION_FRAMEWORK),
             "environment": {
                 "python_version": platform.python_version(),
                 "shapely_version": shapely.__version__,

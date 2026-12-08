@@ -1,20 +1,24 @@
 {
   "acceptance_criteria": {
-    "governance_limit": "geometric_integrity_only_NOT_scientific_validation_or_dataset_verified",
+    "governance_limit": "geometric_integrity_and_reproducibility_only_NOT_scientific_validation_or_dataset_verified",
     "observed": {
+      "arithmetic_reconciliation_max_residual_m2": 2.615519179016701e-08,
       "invalid_geometries_count": 0,
       "max_single_protrusion_sliver_m2": 0.3063,
       "orphan_unclassified_faces": 0,
+      "p1_ring_min_geometric_overlap_ratio": 0.999882321929298,
       "reproducibility_check_status": "PASS",
       "total_inter_band_overlap_m2": 0.0,
       "union_vs_derived_sum_diff_m2": 3.1e-05
     },
     "overall_status": "PASS",
     "tolerances": {
+      "arithmetic_reconciliation_max_residual_m2": 1e-06,
       "inter_band_overlap_max_m2": 0.001,
       "invalid_geometries_max": 0,
       "max_single_protrusion_sliver_m2": 1.0,
       "orphan_unclassified_faces_max": 0,
+      "p1_ring_min_geometric_overlap_ratio": 0.999,
       "reproducibility_area_tol_m2": 0.001,
       "union_vs_derived_sum_max_diff_m2": 0.01
     }
@@ -25,19 +29,19 @@
     "A1_P1_minus_P2_U_P3": {
       "after": 195.600044,
       "before": 195.599955,
-      "delta_m2": 89.1673
+      "delta_m2": 89.16731685400009
     },
     "A2_P2_minus_P3": {
       "after": 160.336345,
       "before": 160.336327,
-      "delta_m2": 17.734
+      "delta_m2": 17.73400017619133
     },
     "A3_P3": {
       "after": 86.166136,
       "before": 86.166136,
-      "delta_m2": -0.0403
+      "delta_m2": -0.04025968909263611
     },
-    "union_delta_vs_raw_m2": 94.1969,
+    "union_delta_vs_raw_m2": 94.1969388127327,
     "union_derived_sum": 442.102525,
     "union_raw_floating_point": 442.102431
   },
@@ -47,6 +51,9 @@
   "derived_rel_path": "data/processed/phase1_gate13_derived/ispra_flood_ombrone_exclusive_v1.gpkg",
   "environment": {
     "geopandas_version": "1.1.1",
+    "geos_version": "3.13.1",
+    "pyogrio_version": "0.11.1",
+    "pyproj_version": "3.7.2",
     "python_version": "3.13.5",
     "shapely_version": "2.1.2"
   },
@@ -58,15 +65,71 @@
     "A3_faces": 4429,
     "classified_faces_total": 42590,
     "dropped_zero_area_faces": 0,
-    "excluded_exterior_hole_faces": 820,
-    "excluded_exterior_hole_reason": "interior_dry_island_hole_outside_P1_P2_P3_(0,0,0)",
     "orphan_unclassified_faces": 0,
-    "total_faces_generated": 43410
+    "total_faces_generated": 43410,
+    "unmapped_non_scenario_faces_000": {
+      "all_inside_official_watershed_count": 820,
+      "outside_official_watershed_count": 0,
+      "p1_ring_geometric_match_verification": {
+        "all_matched_faces_verified_by_ring_intersection": true,
+        "distinct_p1_source_rings_matched": 795,
+        "matched_faces_count": 800,
+        "median_geometric_overlap_ratio": 1.0,
+        "min_geometric_overlap_ratio": 0.999882321929298,
+        "overlap_ratio_threshold": 0.999,
+        "per_face_catalog_file": "outputs/phase1_audit_integrative_131_faces_000_catalog.json",
+        "total_p1_source_interior_rings": 795
+      },
+      "semantic_caution": "Condition (0,0,0) certifies ONLY absence of mapped ISPRA P3/P2/P1 hazard under 1 mm snapped geometries; no hydrological dryness or absence-of-risk claim is made.",
+      "topological_categories": {
+        "1_SOURCE_INTERIOR_HOLE_OF_P1": {
+          "area_km2": 31.77515,
+          "area_m2": 31775150.041168768,
+          "count": 800
+        },
+        "2_SOURCE_INTERIOR_HOLE_OF_P2_OR_P3_ONLY": {
+          "area_km2": 0.0,
+          "area_m2": 0.0,
+          "count": 0
+        },
+        "3_ENCLOSED_NON_HOLE_CAVITY_INSIDE_SCENARIO_SHELL": {
+          "area_km2": 0.0,
+          "area_m2": 4.470348397012103e-11,
+          "count": 2
+        },
+        "4A_ENCLOSED_VOID_BETWEEN_DISJOINT_SCENARIO_POLYGONS_INSIDE_BBOX": {
+          "area_km2": 4e-06,
+          "area_m2": 4.02410007924575,
+          "count": 18
+        },
+        "4B_OUTSIDE_MOSAIC_ENVELOPE": {
+          "area_km2": 0.0,
+          "area_m2": 0.0,
+          "count": 0
+        }
+      },
+      "total_area_km2": 31.775154,
+      "total_area_m2": 31775154.065268848,
+      "total_count": 820
+    }
   },
   "license": "CC-BY-SA-4.0_ISPRA_IdroGEO",
+  "normalization_governance_levels": {
+    "EXCLUSIVE_CLASSIFICATION": "Deterministic anomaly-resolution precedence rule (A3=P3; A2=P2\\P3; A1=P1\\(P2 U P3)) assigning non-nested post-snap slivers ((1,1,0),(1,0,1),(1,0,0) -> A3; (0,1,0) -> A2). Does NOT restore original source nesting.",
+    "SNAPPED_MEMBERSHIP": "Boolean membership in 1 mm normalized geometries (s3, s2, s1), retaining 14,794 sub-m2 post-snap non-nested boundary slivers (max 0.3063 m2).",
+    "SOURCE_NESTING": "Nesting property of original ISPRA source geometries (pre-snap P3 in P2 = 100.0%, P2 in P1 = 100.0%; post-1mm-snap P3 in P2 = 99.99999%, P2 in P1 = 99.99996%).",
+    "TOPOLOGICAL_VALIDITY": "Zero invalid geometries and 0.0 m2 inter-band overlap on the derived exclusive product; NOT proof of SOURCE_NESTING."
+  },
   "precision_grid_m": 0.001,
   "reference_period": "2020_v5.0_derived_exclusive_1mm_grid",
   "sha256": "c031826b591e41e57a3356fffb8ce00d5af5b098156d1d1084c5396e46ea8c56",
+  "sha256_lineage_note": {
+    "binary_identity_vs_geometric_equivalence": "Binary identity is established exclusively by exact SHA-256 match (c031826b...); geometric equivalence on recomputation is a separate metric check verified within 1.19e-7 m2.",
+    "canonical_committed_artifact_sha256": "c031826b591e41e57a3356fffb8ce00d5af5b098156d1d1084c5396e46ea8c56",
+    "generating_commit_sha": "55fcdcd7d82481c7aea8f56b51f804c1ea7dcba1",
+    "previous_uncommitted_draft_sha256": "8c93a0c26f99bcb6ae9529607631477a2b5778981a90ae2aafdaca081edc9e2a",
+    "reason_for_change_at_constant_size": "Re-executed before commit 55fcdcd with --verify-reproducibility, updating attribute source_version ('ISPRA_v5.0_2020' -> 'ISPRA v. 5.0 – 2020') and gpkg_contents.last_change (2026-12-07T23:39:31.202Z) within identical 4,096-byte SQLite page allocation (12,042,240 B = 2,940 pages). On-disk geometries match recomputed planar partition within 1.19e-7 m2."
+  },
   "size_bytes": 12042240,
   "source_id": "HAZ_FLUVIAL_IDROGEO",
   "source_raw_rel_path": "data/raw/phase1_gate13_vectors/pgra_flood/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip",
@@ -83,9 +146,69 @@
     "precision_grid_m=0.001",
     "algorithm=set_precision(grid_size=0.001) + unary_union(boundaries)/noding + polygonize + truth_table_classification",
     "exclusivity_rule=A3 = P3; A2 = P2 \\ P3; A1 = P1 \\ (P2 U P3)",
-    "faces_generated=43410;classified=42590;excluded_exterior_holes=820;dropped_zero=0;orphan=0",
+    "faces_generated=43410;classified=42590;unmapped_000=820(800_P1_holes+2_non_hole_cavities+18_inter_polygon_voids);dropped_zero=0;orphan=0",
     "note=project_derived_exclusive_layer_distinct_from_original_ispra_nesting"
   ],
   "url": "https://idrogeo.isprambiente.it/opendata/wms/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip",
-  "version": "ISPRA_FLOOD_GRID_1MM_EXCLUSIVE_V1"
+  "version": "ISPRA_FLOOD_GRID_1MM_EXCLUSIVE_V1",
+  "zero_residual_delta_reconciliation": {
+    "a1_set_identity_full_precision_m2": {
+      "Delta_P1_snap_m2": -3.3592485785484314,
+      "exact_snap_minus_raw_A1_m2": 96.90554064512253,
+      "fp_non_additivity_diff_m2": 8.754798591136932,
+      "minus_Delta_P2_snap_m2": -5.122338682413101,
+      "minus_Delta_P3_minus_P2_m2": -12.772493777471688,
+      "plus_Delta_P23_minus_P1_m2": 109.40482311857401,
+      "raw_a1_fp_non_additivity_m2": -4.935954183340073,
+      "snap_a1_fp_non_additivity_m2": 3.8188444077968597
+    },
+    "audit_file": "outputs/phase1_audit_integrative_131_ombrone.json",
+    "max_arithmetic_residual_m2": 2.615519179016701e-08,
+    "per_class_full_precision_m2": {
+      "A1_P1_minus_P2_U_P3": {
+        "1_prior_json_6dec_rounding_m2": -0.10962066054344177,
+        "2_raw_fp_overlay_discrepancy_m2": -0.5117311477661133,
+        "3_1mm_snap_and_boundary_redistribution_m2": 96.90554064512253,
+        "4_planar_face_classification_vs_1mm_set_m2": -7.116872102022171,
+        "5_gpkg_serialization_m2": 1.1920928955078125e-07,
+        "on_disk_gpkg_m2": 195600044.16731685,
+        "orig_audit_rounded_m2": 195599955.0
+      },
+      "A2_P2_minus_P3": {
+        "1_prior_json_6dec_rounding_m2": 0.08451211452484131,
+        "2_raw_fp_overlay_discrepancy_m2": 0.0,
+        "3_1mm_snap_and_boundary_redistribution_m2": 17.649487525224686,
+        "4_planar_face_classification_vs_1mm_set_m2": 7.748603820800781e-07,
+        "5_gpkg_serialization_m2": -2.384185791015625e-07,
+        "on_disk_gpkg_m2": 160336344.73400018,
+        "orig_audit_rounded_m2": 160336327.0
+      },
+      "A3_P3": {
+        "1_prior_json_6dec_rounding_m2": -0.2853121906518936,
+        "2_raw_fp_overlay_discrepancy_m2": 0.0,
+        "3_1mm_snap_and_boundary_redistribution_m2": 0.2450527548789978,
+        "4_planar_face_classification_vs_1mm_set_m2": -2.5331974029541016e-07,
+        "5_gpkg_serialization_m2": 0.0,
+        "on_disk_gpkg_m2": 86166135.95974031,
+        "orig_audit_rounded_m2": 86166136.0
+      },
+      "SUM_A3_A2_A1": {
+        "1_prior_json_6dec_rounding_m2": -0.3104207515716553,
+        "2_raw_fp_overlay_discrepancy_m2": -0.5117311477661133,
+        "3_1mm_snap_and_boundary_redistribution_m2": 114.80008089542389,
+        "4_planar_face_classification_vs_1mm_set_m2": -7.116871535778046,
+        "5_gpkg_serialization_m2": -1.1920928955078125e-07,
+        "on_disk_gpkg_m2": 442102524.86105734,
+        "orig_audit_rounded_m2": 442102418.0
+      }
+    },
+    "union_vs_sum_full_precision_m2": {
+      "derived_sum_m2": 442102524.86105734,
+      "derived_sum_minus_raw_union_r_all_u_m2": 94.1969388127327,
+      "raw_fp_sum_minus_prior_json_rounded_sum_m2": -0.3104207515716553,
+      "raw_true_union_minus_raw_fp_sum_A3_A2_A1_m2": 12.974539279937744,
+      "raw_union_exact_union_all_m2": 442102430.6641185,
+      "sum_of_3_reported_class_deltas_m2": 106.86105734109879
+    }
+  }
 }
