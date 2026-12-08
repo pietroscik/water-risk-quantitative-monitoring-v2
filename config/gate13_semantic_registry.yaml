@@ -1,0 +1,572 @@
+# Registro semantico e contratti di separazione delle fonti — Gate 1.3 (Linea A)
+# Basato sul congelamento tecnico di Fase 1 (commit 6be5b77 / baseline tecnica 8a26ee1).
+#
+# Governance vincolante:
+# - Questo registro consolida semantica, unita' geografiche, CRS nativi, limitazioni,
+#   incompatibilita' (distinte per livello) e operazioni rinviate del Gate 1.3.
+# - NON promuove alcuna fonte a dataset_verified: true (resta 0/22).
+# - NON abilita crosswalk, allocazione ASIA, stime di valore economico o modelli AAL/VaR/TVaR.
+
+schema_version: "1.1.0"
+gate_id: "GATE_1_3_LINEA_A_SEMANTIC_CONSOLIDATION"
+baseline_freeze_commit: "6be5b7796fa78edc896702543e736b48b50ebf7f"
+technical_audit_commit: "8a26ee19550265508f0aac1cc9f17aeb46586d0a"
+governance_status:
+  gate_1_1: "PASS"
+  gate_1_2: "PARTIALLY_OPEN"
+  gate_1_3: "TECHNICAL_DOCUMENTARY_CONSOLIDATION"
+  dataset_verified_count: 0
+  dataset_total_count: 22
+  scientific_data_or_model_approved: false
+
+# ---------------------------------------------------------------------------
+# TASSONOMIA A 4 LIVELLI DI COMPATIBILITA' / INCOMPATIBILITA'
+# ---------------------------------------------------------------------------
+compatibility_taxonomy:
+  ABSOLUTE_INCOMPATIBILITY: >-
+    Incompatibilita' semantica o fisica non superabile mediante trasformazioni geometriche o di CRS
+    (es. rendita catastale provinciale usata come valore assicurato; popolazione residenziale usata
+    per allocare imprese ASIA; fusione diretta ISPRA v.5.0 + PGRA ARPAE; somma diretta alluvioni + frane).
+  DIRECT_JOIN_INCOMPATIBILITY: >-
+    Incompatibilita' di granularita' o supporto spaziale che vieta il join diretto per semplice
+    coincidenza di codici o nomi (es. NUTS3 x Cap/NonCap vs LAU; LAU vs bacino; pixel 10 m vs LAU).
+    Richiede un crosswalk validato in Gate 2 con supporto fisico e test MAUP.
+  CONDITIONAL_EXPLICIT_TRANSFORM_REQUIRED: >-
+    Compatibilita' subordinata a una trasformazione esplicita, registrata e verificata dalla libreria
+    (es. overlay tra dataset spaziali con CRS nativi differenti, incluso IGNF:ETRS89LAEA vs EPSG:3035).
+  SCIENTIFICALLY_UNAPPROVED_DEFERRED: >-
+    Operazione scientificamente non ancora autorizzata e bloccata fino al superamento dei gate
+    richiesti e all'impostazione di scientific_data_or_model_approved: true.
+
+# ---------------------------------------------------------------------------
+# 1. MATRICE FONTE - VARIABILE - UNITA' GEOGRAFICA (6 fonti territoriali + 3 hazard)
+# ---------------------------------------------------------------------------
+sources:
+  corine_clc2018:
+    source_id: "VULN_CLC_ISPRA_LAND"
+    display_name: "CORINE Land Cover 2018 Livello 3 (ISPRA / Copernicus)"
+    semantic_domain: "LAND_COVER_CONTEXT"
+    epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    geographic_unit: "POLYGON_LAND_COVER_PATCH"
+    native_crs: "EPSG:4326"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Coordinate geografiche WGS84 (gradi); riproiezione esplicita e registrata verso EPSG:3035 obbligatoria prima di qualsiasi misura metrica o overlay."
+    spatial_resolution: "MMU 25 ha; larghezza minima poligono 100 m (scala 1:100.000)"
+    temporal_coverage: "2018"
+    spatial_coverage: "Aree pilota Secchia (811 poligoni, 25 classi L3) e Ombrone (1.379 poligoni, 23 classi L3)"
+    manifests:
+      - "data/raw/phase1_productive_support/corine/ispra_clc2018_l3_secchia.geojson.manifest.json"
+      - "data/raw/phase1_productive_support/corine/ispra_clc2018_l3_ombrone.geojson.manifest.json"
+    variables:
+      - name: "clc18"
+        description: "Codice categorico CORINE Land Cover Livello 3 (es. 111, 112, 121, 211, 311)"
+        measurement_unit: "codice categorico CLC L3 (adimensionale)"
+        statistical_nature: "categorical"
+      - name: "geometry"
+        description: "Poligono di copertura del suolo in WGS84 (richiede riproiezione registrata verso EPSG:3035 per aree)"
+        measurement_unit: "gradi decimali nativi (EPSG:4326); m2 solo dopo trasformazione CRS esplicita verso EPSG:3035"
+        statistical_nature: "geometric_support"
+    allowed_uses:
+      - "territorial_context_description"
+      - "land_cover_class_inventory"
+      - "macro_zone_screening_at_25ha_mmu"
+    forbidden_inferences:
+      - "individual_enterprise_identification"
+      - "insured_or_market_value_estimation"
+      - "building_level_footprint_mapping"
+      - "metric_area_computation_in_native_epsg4326"
+
+  ispra_consumo_suolo_tables:
+    source_id: "VULN_CLC_ISPRA_LAND"
+    display_name: "ISPRA / SNPA Consumo di Suolo — Statistiche Comunali 2025 e Rapporto SNPA 2026"
+    semantic_domain: "ADMINISTRATIVE_LAND_CONSUMPTION_STATS"
+    epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    geographic_unit: "LAU_MUNICIPALITY"
+    native_crs: "NONE_TABULAR_LAU_KEY"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Fonte tabellare aggregata per codice comunale PRO_COM (e fogli NUTS3/NUTS2 in XLSX); nessuna geometria di bacino."
+    spatial_resolution: "Aggregato amministrativo comunale (PRO_COM) + fogli NUTS3/NUTS2 in XLSX SNPA"
+    temporal_coverage: "2006-2024 (JSON comunale piloti) e 2006-2025 (XLSX SNPA nazionale, 7.896 comuni)"
+    spatial_coverage: "98 comuni intersecanti i bacini pilota (JSON) + 7.896 comuni italiani (XLSX)"
+    manifests:
+      - "data/raw/phase1_productive_support/ispra_consumo_suolo/ispra_consumo_suolo_comunale_2025_pilots.json.manifest.json"
+      - "data/raw/phase1_productive_support/ispra_consumo_suolo/snpa_consumo_suolo_2026_dati_principali.xlsx.manifest.json"
+    variables:
+      - name: "csuolo1_06..csuolo1_24"
+        description: "Superficie totale di suolo consumato comunale (serie storica 2006-2024)"
+        measurement_unit: "ettari (ha)"
+        statistical_nature: "extensive_administrative_aggregate"
+      - name: "csuolo4_24"
+        description: "Percentuale di suolo consumato sulla superficie comunale al 2024"
+        measurement_unit: "percentuale (%)"
+        statistical_nature: "intensive_ratio"
+      - name: "csuolo8_12..csuolo8_24"
+        description: "Variazione netta annuale di suolo consumato comunale"
+        measurement_unit: "ettari/anno (ha)"
+        statistical_nature: "extensive_flow"
+      - name: "Incremento netto / Incremento lordo / Ripristino (2006-2025)"
+        description: "Dinamica del consumo di suolo nei fogli SNPA Comuni/Province/Regioni"
+        measurement_unit: "ettari (ha)"
+        statistical_nature: "extensive_flow"
+    allowed_uses:
+      - "municipal_land_consumption_context"
+      - "temporal_trend_audit_at_lau_level"
+      - "administrative_benchmarking_of_pilot_municipalities"
+    forbidden_inferences:
+      - "automatic_equivalence_to_basin_consumed_area"
+      - "direct_summation_across_intersecting_municipalities_as_basin_total"
+      - "economic_or_insured_exposure_valuation"
+
+  ispra_raster_class_111:
+    source_id: "VULN_CLC_ISPRA_LAND"
+    display_name: "ISPRA Carta Nazionale Consumo di Suolo 2022 — Classe 111 (Edifici)"
+    semantic_domain: "PERMANENT_BUILDING_FOOTPRINT_RASTER"
+    epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    geographic_unit: "RASTER_10M_PIXEL"
+    native_crs: "IGNF:ETRS89LAEA"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: >-
+      Verificato empiricamente con pyproj 3.7.2 / rasterio sui GeoTIFF: IGNF:ETRS89LAEA e'
+      riconosciuto con authority ('IGNF', 'ETRS89LAEA') e ordine assi (Easting, Northing),
+      mentre EPSG:3035 ha ordine assi (Northing, Easting); pyproj.CRS.equals restituisce False
+      sia in senso stretto sia con ignore_axis_order=True. NON presumere equivalenza con EPSG:3035:
+      richiede trasformazione esplicita, registrata e verificata con politica assi dichiarata.
+    spatial_resolution: "10,0 m x 10,0 m (100 m2/pixel), uint8, nodata=0"
+    temporal_coverage: "2022 (v4.1)"
+    spatial_coverage: "Ombrone (2 strisce: 7368x3800 + 7368x3730 px) e Secchia (3 strisce: 6574x3800 + 6574x3800 + 6574x906 px)"
+    manifests:
+      - "data/raw/phase1_productive_support/ispra_consumo_suolo/ispra_sc_laea_2022_111_ombrone_strip1.tif.manifest.json"
+      - "data/raw/phase1_productive_support/ispra_consumo_suolo/ispra_sc_laea_2022_111_ombrone_strip2.tif.manifest.json"
+      - "data/raw/phase1_productive_support/ispra_consumo_suolo/ispra_sc_laea_2022_111_secchia_strip1.tif.manifest.json"
+      - "data/raw/phase1_productive_support/ispra_consumo_suolo/ispra_sc_laea_2022_111_secchia_strip2.tif.manifest.json"
+      - "data/raw/phase1_productive_support/ispra_consumo_suolo/ispra_sc_laea_2022_111_secchia_strip3.tif.manifest.json"
+    variables:
+      - name: "band_1_class_111"
+        description: "Presenza binaria/codice classe 111: edifici permanentemente impermeabilizzati (esclude strade 112, ferrovie 113, piazzali 114-126, reversibile 2xx)"
+        measurement_unit: "pixel 100 m2 (uint8; nodata=0)"
+        statistical_nature: "binary_spatial_footprint"
+    allowed_uses:
+      - "permanent_building_footprint_mapping"
+      - "future_physical_support_candidate_for_gate2_crosswalk"
+      - "spatial_audit_of_built_footprint_distribution"
+    forbidden_inferences:
+      - "representation_of_total_land_consumption"
+      - "distinction_between_residential_and_productive_building_use"
+      - "building_height_floor_area_or_replacement_value_estimation"
+      - "implicit_crs_equivalence_with_epsg3035"
+
+  istat_census_2021_and_popres:
+    source_id: "EXP_ISTAT_CENSUS_ACCOUNTS"
+    display_name: "ISTAT Basi Territoriali Censimento 2021 (R03/R08/R09) e Popolazione Residente SDMX (22_289)"
+    semantic_domain: "RESIDENTIAL_DEMOGRAPHIC_EXPOSURE"
+    epistemic_class: "DIRECT_OBSERVATION"
+    geographic_unit: "CENSUS_SECTION_SEZ21_AND_LAU"
+    native_crs: "EPSG:32632"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Shapefile sezioni di censimento in UTM WGS84 zona 32N (EPSG:32632); richiede riproiezione esplicita e registrata verso EPSG:3035."
+    spatial_resolution: "Sezioni di censimento 2021 (207.769 poligoni su R03+R08+R09) + serie annuale comunale LAU (98 comuni)"
+    temporal_coverage: "2021 (basi territoriali censuarie) e 2021-2026 al 1 gennaio (popolazione residente SDMX)"
+    spatial_coverage: "Regioni Lombardia (99.886 sez.), Emilia-Romagna (60.171 sez.), Toscana (47.712 sez.) e 98 comuni pilota"
+    manifests:
+      - "data/raw/phase1_gate13_vectors/istat_2021/R03_21.zip.manifest.json"
+      - "data/raw/phase1_gate13_vectors/istat_2021/R08_21.zip.manifest.json"
+      - "data/raw/phase1_gate13_vectors/istat_2021/R09_21.zip.manifest.json"
+      - "data/raw/phase1_gate13/istat_popres_pilot_part1.csv.manifest.json"
+      - "data/raw/phase1_gate13/istat_popres_pilot_part2.csv.manifest.json"
+      - "data/raw/phase1_gate13/istat_popres_pilot_part3.csv.manifest.json"
+      - "data/raw/phase1_gate13/istat_popres_pilot_part4.csv.manifest.json"
+    variables:
+      - name: "POP21"
+        description: "Popolazione residente nella sezione di censimento 2021"
+        measurement_unit: "abitanti (conteggio intero)"
+        statistical_nature: "extensive_count"
+      - name: "FAM21"
+        description: "Famiglie residenti nella sezione di censimento 2021"
+        measurement_unit: "famiglie (conteggio intero)"
+        statistical_nature: "extensive_count"
+      - name: "ABI21"
+        description: "Abitazioni nella sezione di censimento 2021"
+        measurement_unit: "abitazioni (conteggio intero)"
+        statistical_nature: "extensive_count"
+      - name: "EDI21"
+        description: "Edifici (censimento 2021, ambito residenziale/censuario) nella sezione"
+        measurement_unit: "edifici (conteggio intero)"
+        statistical_nature: "extensive_count"
+      - name: "OBS_VALUE (DATA_TYPE=JAN)"
+        description: "Popolazione residente comunale al 1 gennaio (IT1:22_289, 2021-2026)"
+        measurement_unit: "abitanti (conteggio intero)"
+        statistical_nature: "extensive_count"
+    allowed_uses:
+      - "residential_and_demographic_exposure_inventory"
+      - "sub_municipal_residential_structure_audit"
+      - "future_residential_crosswalk_input_after_gate2"
+    forbidden_inferences:
+      - "productive_unit_or_asia_employment_allocation"
+      - "commercial_or_industrial_asset_valuation"
+      - "direct_spatial_overlay_without_epsg32632_to_epsg3035_reprojection"
+
+  istat_asia_ul:
+    source_id: "EXP_ISTAT_ASIA"
+    display_name: "ISTAT ASIA Unita' Locali e Addetti delle Imprese Attive (SDMX 183_285)"
+    semantic_domain: "PRODUCTIVE_ENTERPRISE_STOCK_LAU"
+    epistemic_class: "DIRECT_OBSERVATION"
+    geographic_unit: "LAU_MUNICIPALITY"
+    native_crs: "NONE_TABULAR_LAU_KEY"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Fonte tabellare comunale LAU (REF_AREA = PRO_COM 6 cifre); nessuna localizzazione sub-comunale o di bacino."
+    spatial_resolution: "Aggregato comunale LAU (REF_AREA = PRO_COM 6 cifre); estratto attuale totale ATECO (0010)"
+    temporal_coverage: "2021-2024 (frequenza annuale)"
+    spatial_coverage: "98 comuni intersecanti i bacini pilota Secchia e Ombrone (784 righe)"
+    manifests:
+      - "data/raw/phase1_gate13/istat_asia_ul_pilot_part1.csv.manifest.json"
+      - "data/raw/phase1_gate13/istat_asia_ul_pilot_part2.csv.manifest.json"
+      - "data/raw/phase1_gate13/istat_asia_ul_pilot_part3.csv.manifest.json"
+      - "data/raw/phase1_gate13/istat_asia_ul_pilot_part4.csv.manifest.json"
+    variables:
+      - name: "OBS_VALUE (DATA_TYPE=LU)"
+        description: "Numero di unita' locali delle imprese attive per comune (totale ATECO 0010, tutte le classi addetti)"
+        measurement_unit: "unita' locali (conteggio)"
+        statistical_nature: "extensive_count"
+      - name: "OBS_VALUE (DATA_TYPE=LUEMPDAA)"
+        description: "Numero medio annuo di addetti delle unita' locali per comune"
+        measurement_unit: "addetti medi annui (persone)"
+        statistical_nature: "extensive_count"
+    allowed_uses:
+      - "municipal_productive_stock_inventory"
+      - "enterprise_and_employment_baseline_at_lau_level"
+      - "completeness_audit_of_pilot_municipalities"
+    forbidden_inferences:
+      - "sub_municipal_or_basin_disaggregation_before_gate2"
+      - "allocation_using_residential_population_weights"
+      - "monetary_asset_turnover_or_insured_value_estimation"
+      - "sectoral_nace_differentiation_from_aggregate_0010_extract"
+
+  ade_catasto_2025:
+    source_id: "EXP_ADE_CATASTO_2025"
+    display_name: "Agenzia delle Entrate — Statistiche Catastali 2025 (Gruppi A-F e Altro/BCNC)"
+    semantic_domain: "FISCAL_CADASTRAL_STOCK_NUTS3"
+    epistemic_class: "DIRECT_OBSERVATION"
+    geographic_unit: "NUTS3_PROVINCE_CAP_SPLIT"
+    native_crs: "NONE_TABULAR_NUTS3_CAP_KEY"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Fonte tabellare provinciale (Provincia x Capoluogo/NonCapoluogo); granularita' piu' grossolana di LAU e bacino."
+    spatial_resolution: "Provincia x Capoluogo/NonCapoluogo (piu' grossolano sia del comune LAU sia del bacino)"
+    temporal_coverage: "2025 (stock al 31/12/2024 pubblicato 2025)"
+    spatial_coverage: "Nazionale per Provincia x Cap/NonCap (7 tabelle CSV: Gruppi A, B, C, D, E, F, Altro/BCNC)"
+    manifests:
+      - "data/raw/phase1_gate13/ade_catasto_tabelle2025.zip.manifest.json"
+    variables:
+      - name: "Totale_UIU / UIU con rend / UIU senza rend"
+        description: "Conteggio unita' immobiliari urbane per categoria catastale (A01..Fxx)"
+        measurement_unit: "unita' immobiliari urbane (conteggio)"
+        statistical_nature: "extensive_count"
+      - name: "Totale_Rendita"
+        description: "Rendita catastale fiscale aggregata (Gruppi A, B, C, D, E)"
+        measurement_unit: "EUR di rendita catastale fiscale (NON valore di mercato)"
+        statistical_nature: "fiscal_administrative_aggregate"
+      - name: "Totale_Superficie_MQ / Totale_Consistenza_MQ / Totale_Consistenza_MC / Totale_Vani"
+        description: "Consistenze fisiche catastali eterogenee per gruppo (mq A/C, mc B, vani A; assenti per D/E/F)"
+        measurement_unit: "m2 (Gruppi A, C), m3 (Gruppo B), vani (Gruppo A)"
+        statistical_nature: "heterogeneous_cadastral_consistency"
+    allowed_uses:
+      - "provincial_cadastral_stock_context"
+      - "administrative_building_category_composition_audit"
+      - "complementary_non_market_consistency_check"
+    forbidden_inferences:
+      - "market_value_or_reconstruction_cost_estimation"
+      - "insured_sum_or_loss_proxy_estimation"
+      - "direct_join_to_lau_municipality_or_river_basin"
+      - "cross_group_summation_of_heterogeneous_units_mq_mc_vani"
+
+  # Riferimenti di pericolosita' Gate 1.3 inclusi per l'enforcement della matrice incompatibilita'
+  ispra_flood_v5:
+    source_id: "HAZ_FLUVIAL_IDROGEO"
+    display_name: "ISPRA Mosaicatura Nazionale Pericolosita' Idraulica v. 5.0 - 2020"
+    semantic_domain: "HAZARD_FLUVIAL_NATIONAL"
+    epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    geographic_unit: "HAZARD_POLYGON_EPSG3035"
+    native_crs: "EPSG:3035"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Vettoriale metrico ETRS89 / LAEA Europe (EPSG:3035), derivato Ombrone congelato su griglia 1 mm."
+    spatial_resolution: "Mosaico vettoriale nazionale; derivato Ombrone normalizzato su griglia 1 mm (congelato)"
+    temporal_coverage: "2020 (v. 5.0)"
+    spatial_coverage: "Nazionale (ZIP 753,5 MB); derivato Ombrone congelato (c031826b...)"
+    manifests:
+      - "data/raw/phase1_gate13_vectors/pgra_flood/Mosaicatura_ISPRA_2020_aree_pericolosita_idraulica.zip.manifest.json"
+      - "data/processed/phase1_gate13_derived/ispra_flood_ombrone_exclusive_v1.gpkg.manifest.json"
+    variables:
+      - name: "exclusive_band (A3/A2/A1)"
+        description: "Classi esclusive derivate da scenari P3/P2/P1; (0,0,0) indica solo assenza di mappatura negli scenari"
+        measurement_unit: "classe ordinale + area m2 in EPSG:3035"
+        statistical_nature: "ordinal_hazard_zone"
+    allowed_uses:
+      - "topological_integrity_audit"
+      - "scenario_footprint_inventory_separate_from_regional_pgra"
+    forbidden_inferences:
+      - "hydrological_dryness_or_zero_risk_from_000_faces"
+      - "direct_merge_with_arpae_pgra_regional_domains"
+      - "scientific_hazard_validation_without_gate3"
+
+  arpae_pgra_3domains:
+    source_id: "HAZ_FLUVIAL_ABD"
+    display_name: "PGRA ARPAE Emilia-Romagna — 3 Domini Autonomi (RP, RSCM, RSP)"
+    semantic_domain: "HAZARD_FLUVIAL_REGIONAL_3DOMAINS"
+    epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    geographic_unit: "HAZARD_POLYGON_EPSG3035"
+    native_crs: "EPSG:3035"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Derivato pgra_secchia_3domains_v1.gpkg in EPSG:3035 con 3 domini autonomi (RP, RSCM, RSP)."
+    spatial_resolution: "Vettoriale regionale per singolo dominio (RP, RSCM, RSP separati)"
+    temporal_coverage: "2026-07-28 (snapshot ufficiale)"
+    spatial_coverage: "Bacino pilota Secchia (ITB)"
+    manifests:
+      - "data/raw/phase1_gate13_vectors/pgra_flood/arpae_pgra_secchia_bbox.geojson.manifest.json"
+      - "data/processed/phase1_gate13_derived/pgra_secchia_3domains_v1.gpkg.manifest.json"
+    variables:
+      - name: "domain_scenario (RP/RSCM/RSP x P3/P2/P1)"
+        description: "Scenari per dominio idraulico distinto; RSP P1 e' esplicitamente MISSING_NOT_MAPPED_IN_SOURCE"
+        measurement_unit: "classe ordinale per dominio + area m2 in EPSG:3035"
+        statistical_nature: "ordinal_hazard_zone"
+    allowed_uses:
+      - "domain_separated_fluvial_hazard_inventory_secchia"
+      - "topological_overlap_audit_across_domains"
+    forbidden_inferences:
+      - "direct_merge_with_ispra_national_mosaic"
+      - "treating_missing_rsp_p1_as_zero_area"
+      - "flattening_rp_rscm_rsp_into_single_unlabelled_layer"
+
+  pai_frane_2025:
+    source_id: "HAZ_FLUVIAL_IDROGEO"
+    display_name: "ISPRA PAI Frane 2025 (Secchia e Ombrone — PAI_PRECEDENCE_V1)"
+    semantic_domain: "HAZARD_LANDSLIDE"
+    epistemic_class: "OFFICIAL_DERIVED_PRODUCT"
+    geographic_unit: "HAZARD_POLYGON_EPSG3035"
+    native_crs: "EPSG:3035"
+    target_metric_crs: "EPSG:3035"
+    crs_verification_note: "Derivati PAI 2025 Secchia e Ombrone in EPSG:3035 (regola PAI_PRECEDENCE_V1)."
+    spatial_resolution: "Vettoriale poligonale PAI 2025 normalizzato con precedenza P4>P3>P2>P1>AA"
+    temporal_coverage: "2025"
+    spatial_coverage: "Bacini pilota Secchia (ITB) e Ombrone (ITC)"
+    manifests:
+      - "data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_secchia.geojson.manifest.json"
+      - "data/raw/phase1_gate13_vectors/ispra_landslides/ispra_pai_frane_2025_ombrone.geojson.manifest.json"
+      - "data/processed/phase1_gate13_derived/pai_frane_2025_secchia_exclusive_v1.gpkg.manifest.json"
+      - "data/processed/phase1_gate13_derived/pai_frane_2025_ombrone_exclusive_v1.gpkg.manifest.json"
+    variables:
+      - name: "pai_exclusive_class (P4/P3/P2/P1/AA)"
+        description: "Classe esclusiva di progetto PAI_PRECEDENCE_V1 (non classificazione originaria ISPRA)"
+        measurement_unit: "classe ordinale frana + area m2 in EPSG:3035"
+        statistical_nature: "ordinal_hazard_zone"
+    allowed_uses:
+      - "landslide_topological_inventory_separate_from_floods"
+    forbidden_inferences:
+      - "direct_summation_with_fluvial_flood_hazard_areas"
+      - "attribution_of_precedence_rule_as_original_ispra_taxonomy"
+
+# ---------------------------------------------------------------------------
+# 2. REGISTRO DELLE LIMITAZIONI (cosa NON puo' essere inferito da ciascuna fonte)
+# ---------------------------------------------------------------------------
+limitations_registry:
+  - limitation_id: "LIM_CORINE_NO_ENTERPRISES_OR_VALUES"
+    source_key: "corine_clc2018"
+    statement: "CORINE CLC 2018 (MMU 25 ha) descrive la macro-copertura del suolo e non identifica singole imprese, singoli edifici ne' valori economici o assicurati."
+    hard_boundary: "Solo contesto territoriale e classificazione uso del suolo a scala 1:100.000; vietata qualsiasi inferenza a livello di impresa o valore assicurato."
+
+  - limitation_id: "LIM_ISPRA_CS_LAU_NOT_BASIN"
+    source_key: "ispra_consumo_suolo_tables"
+    statement: "Le statistiche ISPRA/SNPA sono aggregate per comune amministrativo (PRO_COM), provincia o regione e non equivalgono automaticamente alla superficie consumata entro i confini idrografici del bacino."
+    hard_boundary: "Vietato sommare i 98 comuni intersecanti come stima di bacino senza supporto spaziale validato e audit MAUP."
+
+  - limitation_id: "LIM_ISPRA_111_NOT_TOTAL_CONSUMED_LAND"
+    source_key: "ispra_raster_class_111"
+    statement: "Il raster ISPRA 10 m classe 111 rileva esclusivamente l'impronta planimetrica degli edifici permanentemente impermeabilizzati e non rappresenta l'intero consumo di suolo (esclude viabilita', piazzali, cantieri, consumo reversibile) ne' distingue destinazione d'uso, piani o valore. Inoltre IGNF:ETRS89LAEA non e' identico a EPSG:3035 (ordine assi opposto)."
+    hard_boundary: "Vietato equiparare la somma dei pixel classe 111 al consumo di suolo totale comunale o presumere IGNF:ETRS89LAEA == EPSG:3035 senza trasformazione esplicita e registrata."
+
+  - limitation_id: "LIM_ISTAT_CENSUS_NOT_PRODUCTIVE_ALLOCATOR"
+    source_key: "istat_census_2021_and_popres"
+    statement: "I dati ISTAT Censimento 2021 (POP21, FAM21, ABI21, EDI21) e Popolazione Residente (JAN) descrivono esposizione residenziale e demografica e non possono essere usati come peso di allocazione per unita' produttive ASIA."
+    hard_boundary: "Vietato disaggregare unita' locali o addetti ASIA proporzionalmente a POP21/FAM21/ABI21."
+
+  - limitation_id: "LIM_ISTAT_ASIA_NOT_DISAGGREGATED"
+    source_key: "istat_asia_ul"
+    statement: "ISTAT ASIA (LU, LUEMPDAA) e' acquisito esclusivamente a livello comunale LAU (e totale ATECO 0010), privo di localizzazione sub-comunale, valore monetario o distinzione settoriale fine."
+    hard_boundary: "Vietato attribuire unita' locali o addetti a zone di pericolosita' o sottobacini prima di un crosswalk produttivo validato in Gate 2."
+
+  - limitation_id: "LIM_ADE_CATASTO_NON_MARKET_AND_NUTS3"
+    source_key: "ade_catasto_2025"
+    statement: "Il Catasto AdE 2025 contiene consistenze fiscali-amministrative (UIU, rendita catastale, mq/mc/vani eterogenei per gruppo) aggregate per Provincia x Capoluogo/NonCapoluogo (NUTS3), non valori di mercato ne' valori assicurati."
+    hard_boundary: "Vietato convertire la rendita catastale in valore di mercato/assicurato (incompatibilita' assoluta) o eseguire join diretti con comuni LAU o bacini."
+
+  - limitation_id: "LIM_ISPRA_FLOOD_000_NOT_DRY"
+    source_key: "ispra_flood_v5"
+    statement: "Le 820 facce UNMAPPED_NON_SCENARIO_FACE_000 del derivato Ombrone attestano soltanto assenza di mappatura negli scenari P3/P2/P1, mai assenza di rischio idraulico o suolo asciutto."
+    hard_boundary: "Vietata qualsiasi classificazione di sicurezza idraulica o rischio nullo da facce (0,0,0)."
+
+# ---------------------------------------------------------------------------
+# 3. MATRICE DELLE INCOMPATIBILITA' (distinta per compatibility_tier)
+# ---------------------------------------------------------------------------
+incompatibilities_matrix:
+  - incompatibility_id: "INCOMPAT_CENSUS_TO_ASIA_ALLOCATION"
+    compatibility_tier: "ABSOLUTE_INCOMPATIBILITY"
+    source_a: "istat_census_2021_and_popres"
+    source_b: "istat_asia_ul"
+    forbidden_operations:
+      - "direct_spatial_allocation"
+      - "weighted_disaggregation"
+      - "direct_exposure_merge"
+    reason: "Incompatibilita' assoluta: il supporto residenziale/demografico (POP21/FAM21/ABI21) non rappresenta la distribuzione spaziale delle attivita' produttive (ASIA), neppure dopo riproiezione."
+    prerequisite: "Gate 2: supporto fisico produttivo dedicato + analisi di sensibilita' MAUP."
+
+  - incompatibility_id: "INCOMPAT_RASTER111_AS_TOTAL_CS"
+    compatibility_tier: "ABSOLUTE_INCOMPATIBILITY"
+    source_a: "ispra_raster_class_111"
+    source_b: "ispra_consumo_suolo_tables"
+    forbidden_operations:
+      - "direct_substitution"
+      - "direct_ratio_as_total_land_consumption"
+      - "direct_aggregation"
+    reason: "La classe 111 (soli edifici impermeabilizzati 10 m) e' un sottoinsieme stretto del consumo di suolo totale comunale (csuolo1_*) e ha supporto spaziale diverso (pixel vs LAU)."
+    prerequisite: "Mantenere distinte le due grandezze; eventuale confronto solo come rapporto dichiarato edificio/totale su medesimo dominio spaziale."
+
+  - incompatibility_id: "INCOMPAT_CORINE_TO_ASIA_DIRECT"
+    compatibility_tier: "DIRECT_JOIN_INCOMPATIBILITY"
+    source_a: "corine_clc2018"
+    source_b: "istat_asia_ul"
+    forbidden_operations:
+      - "direct_enterprise_localization"
+      - "direct_insured_value_estimation"
+      - "direct_spatial_allocation"
+    reason: "CORINE CLC 2018 ha MMU di 25 ha e codifica macro-copertura del suolo (EPSG:4326), inadatta a localizzare singole imprese o quantificare esposizione economica senza supporto ad alta risoluzione e audit MAUP."
+    prerequisite: "Gate 2: progettazione e validazione di crosswalk multi-sorgente con test MAUP (scale, zoning, weighting)."
+
+  - incompatibility_id: "INCOMPAT_ADE_TO_ASIA_DIRECT_JOIN"
+    compatibility_tier: "DIRECT_JOIN_INCOMPATIBILITY"
+    source_a: "ade_catasto_2025"
+    source_b: "istat_asia_ul"
+    forbidden_operations:
+      - "direct_tabular_join"
+      - "direct_aggregation"
+      - "market_value_imputation"
+    reason: "Catasto AdE e' aggregato a livello Provincia x Cap/NonCap (NUTS3) e misura stock fiscale/amministrativo, mentre ASIA e' comunale (LAU) e misura unita' locali/addetti; nessuna trasformazione geometrica converte rendita in valore assicurato."
+    prerequisite: "Mantenere Catasto come solo contesto amministrativo NUTS3; attendere OMI o fonti di valore validate."
+
+  - incompatibility_id: "INCOMPAT_ADE_TO_CENSUS_DIRECT_JOIN"
+    compatibility_tier: "DIRECT_JOIN_INCOMPATIBILITY"
+    source_a: "ade_catasto_2025"
+    source_b: "istat_census_2021_and_popres"
+    forbidden_operations:
+      - "direct_tabular_join"
+      - "market_value_imputation"
+      - "direct_aggregation"
+    reason: "Incompatibilita' sia di granularita' (NUTS3 x Cap/NonCap vs sezione di censimento/LAU) sia di semantica (rendita fiscale/UIU vs stock demografico/abitazioni censuarie)."
+    prerequisite: "Nessun join diretto; eventuale riconciliazione solo a livello NUTS3 con dichiarazione di non-equivalenza fiscale vs residenziale."
+
+  - incompatibility_id: "INCOMPAT_ADE_TO_RASTER111_DIRECT"
+    compatibility_tier: "ABSOLUTE_INCOMPATIBILITY"
+    source_a: "ade_catasto_2025"
+    source_b: "ispra_raster_class_111"
+    forbidden_operations:
+      - "direct_value_per_sqm_mapping"
+      - "direct_spatial_allocation"
+      - "market_value_imputation"
+    reason: "Incompatibilita' assoluta: una rendita catastale provinciale non diventa valore economico o assicurato per mq tramite proiezione su pixel 10 m di edifici."
+    prerequisite: "Gate 2 + acquisizione OMI e contratti di vulnerabilita'/valore."
+
+  - incompatibility_id: "INCOMPAT_LAU_CS_TO_ISPRA_FLOOD_DIRECT"
+    compatibility_tier: "DIRECT_JOIN_INCOMPATIBILITY"
+    source_a: "ispra_consumo_suolo_tables"
+    source_b: "ispra_flood_v5"
+    forbidden_operations:
+      - "direct_tabular_join"
+      - "direct_aggregation"
+      - "direct_spatial_allocation"
+    reason: "Le statistiche ISPRA Consumo di Suolo sono aggregate a livello comunale LAU e non possono essere unite o attribuite direttamente a poligoni di pericolosita' di bacino per coincidenza di codice/nome."
+    prerequisite: "Gate 2: crosswalk LAU x Sottobacino con supporto spaziale verificato."
+
+  - incompatibility_id: "INCOMPAT_ISPRA_FLOOD_AND_ARPAE_PGRA"
+    compatibility_tier: "ABSOLUTE_INCOMPATIBILITY"
+    source_a: "ispra_flood_v5"
+    source_b: "arpae_pgra_3domains"
+    forbidden_operations:
+      - "direct_geometry_merge"
+      - "direct_gap_filling"
+      - "direct_aggregation"
+    reason: "Incompatibilita' assoluta: ISPRA v. 5.0 (mosaico nazionale 2020) e PGRA ARPAE (3 domini regionali RP/RSCM/RSP 2026) hanno tassonomie, domini, date e procedure di mosaicatura differenti."
+    prerequisite: "Mantenere sempre separati in analisi parallele e documentate."
+
+  - incompatibility_id: "INCOMPAT_FLOOD_AND_LANDSLIDE_SUM"
+    compatibility_tier: "ABSOLUTE_INCOMPATIBILITY"
+    source_a: "ispra_flood_v5"
+    source_b: "pai_frane_2025"
+    forbidden_operations:
+      - "direct_hazard_sum"
+      - "direct_risk_aggregation"
+    reason: "Incompatibilita' assoluta: pericolosita' idraulica fluviale e pericolosita' da frana rappresentano processi fisici, scale temporali e tassonomie non sommabili direttamente."
+    prerequisite: "Gate 3 (validazione indipendente dei singoli driver) + struttura di dipendenza verificata empiricamente."
+
+  - incompatibility_id: "INCOMPAT_PGRA_AND_LANDSLIDE_SUM"
+    compatibility_tier: "ABSOLUTE_INCOMPATIBILITY"
+    source_a: "arpae_pgra_3domains"
+    source_b: "pai_frane_2025"
+    forbidden_operations:
+      - "direct_hazard_sum"
+      - "direct_risk_aggregation"
+    reason: "Incompatibilita' assoluta: i domini fluviali PGRA (RP/RSCM/RSP) e le classi di frana PAI 2025 non sono sommabili direttamente senza validazione separata per driver."
+    prerequisite: "Gate 3 (validazione indipendente dei singoli driver)."
+
+# ---------------------------------------------------------------------------
+# 4. REGISTRO DELLE OPERAZIONI RINVIATE (SCIENTIFICALLY_UNAPPROVED_DEFERRED)
+# ---------------------------------------------------------------------------
+deferred_operations_registry:
+  LAU_TO_SUBBASIN_CROSSWALK:
+    status: "DEFERRED_BLOCKED"
+    compatibility_tier: "SCIENTIFICALLY_UNAPPROVED_DEFERRED"
+    category: "spatial_crosswalk"
+    description: "Costruzione di matrici di raccordo LAU x Sottobacino con pesi fisici e test di sensibilita' MAUP (scale, zoning, weighting)."
+    blocked_until_gates:
+      - "GATE_1_2_HYDROMETEO_PER_BASIN"
+      - "GATE_1_3_SEMANTIC_CONSOLIDATION_APPROVED"
+      - "GATE_2_CROSSWALK_AND_MAUP_DESIGN"
+    reason: "Richiede prima chiusura consolidamento semantico Gate 1.3 e contratti di supporto fisico validati."
+
+  ASIA_PRODUCTIVE_DISAGGREGATION:
+    status: "DEFERRED_BLOCKED"
+    compatibility_tier: "SCIENTIFICALLY_UNAPPROVED_DEFERRED"
+    category: "exposure_allocation"
+    description: "Allocazione sub-comunale o per bacino delle unita' locali e degli addetti ISTAT ASIA."
+    blocked_until_gates:
+      - "GATE_1_3_SEMANTIC_CONSOLIDATION_APPROVED"
+      - "GATE_2_CROSSWALK_AND_MAUP_DESIGN"
+    reason: "Esplicitamente vietata fino alla validazione di un supporto produttivo dedicato (mai basato su popolazione residenziale)."
+
+  ECONOMIC_AND_INSURED_VALUE_ESTIMATION:
+    status: "DEFERRED_BLOCKED"
+    compatibility_tier: "SCIENTIFICALLY_UNAPPROVED_DEFERRED"
+    category: "economic_valuation"
+    description: "Stima di valori di mercato, costi di ricostruzione, capitali assicurabili o esposizione monetaria."
+    blocked_until_gates:
+      - "GATE_1_3_SEMANTIC_CONSOLIDATION_APPROVED"
+      - "GATE_2_CROSSWALK_AND_MAUP_DESIGN"
+      - "EXP_ADE_OMI_ACQUIRED_AND_AUDITED"
+    reason: "Le fonti attualmente acquisite (Catasto AdE, ISTAT, ISPRA, CORINE) non contengono valori di mercato ne' valori assicurati."
+
+  MULTI_HAZARD_AND_RISK_AGGREGATION:
+    status: "DEFERRED_BLOCKED"
+    compatibility_tier: "SCIENTIFICALLY_UNAPPROVED_DEFERRED"
+    category: "hazard_and_risk_aggregation"
+    description: "Integrazione tra pericolosita' diverse (alluvioni fluviali, frane, siccita', pluviale) e aggregazione multi-rischio."
+    blocked_until_gates:
+      - "GATE_1_2_HYDROMETEO_PER_BASIN"
+      - "GATE_3_INDEPENDENT_DRIVER_VALIDATION"
+    reason: "Vietata la combinazione o la somma di driver non validati singolarmente."
+
+  LOSS_MODELING_AAL_VAR_TVAR_JRC:
+    status: "DEFERRED_BLOCKED"
+    compatibility_tier: "SCIENTIFICALLY_UNAPPROVED_DEFERRED"
+    category: "loss_and_actuarial_modeling"
+    description: "Stima di perdite economiche/assicurative (AAL, VaR, TVaR, premi tecnici, applicazione curve profondita'-danno JRC)."
+    blocked_until_gates:
+      - "GATE_3_INDEPENDENT_DRIVER_VALIDATION"
+      - "GATE_4_EMPIRICAL_LOSS_BACKTESTING"
+      - "SCIENTIFIC_DATA_OR_MODEL_APPROVED_TRUE"
+    reason: "scientific_data_or_model_approved e' false e dataset_verified e' 0/22; moduli Fase 3-5 bloccati anche dal Gate Fase 0."
