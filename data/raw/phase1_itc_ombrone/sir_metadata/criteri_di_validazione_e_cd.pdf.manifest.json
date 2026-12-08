@@ -1,0 +1,23 @@
+{
+  "acquired_at_utc": "2026-12-08T20:07:17.464188Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "sir_toscana_criteri_di_validazione_e_cd_pdf",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "governance_scope_note": "Documents general SIR Toscana pre-validation and validation workflow. Does NOT define undocumented flag 'A' and does NOT replace station-level relocation, sensor, or rating-curve history.",
+  "http_content_type": "application/pdf",
+  "http_etag": "\"55ebfc7f76face1:0\"",
+  "http_last_modified": "Mon, 16 Dec 2013 15:50:10 GMT",
+  "license": "CC-BY-4.0_Regione_Toscana_SIR",
+  "local_rel_path": "data/raw/phase1_itc_ombrone/sir_metadata/criteri_di_validazione_e_cd.pdf",
+  "original_filename": "criteri_di_validazione_e_cd.pdf",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "official_methodology_document",
+  "sha256": "e17942698c442600698f1b3eb551aa6cda61b8451be1c7888b8c53dd9e70cf8a",
+  "size_bytes": 279702,
+  "source_host": "www.sir.toscana.it",
+  "source_id": "HAZ_HYDRO_ARPA_ISPRA",
+  "title": "SIR Toscana \u2014 Criteri di validazione dei dati idrometeorologici e scale di deflusso",
+  "transformations": [],
+  "url": "https://www.sir.toscana.it/supports/download/criteri_di_validazione_e_cd.pdf",
+  "version": "SIR_Toscana_criteri_validazione_public_pdf"
+}

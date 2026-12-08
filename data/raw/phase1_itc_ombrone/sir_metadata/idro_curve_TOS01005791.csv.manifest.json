@@ -1,0 +1,23 @@
+{
+  "acquired_at_utc": "2026-12-08T20:07:16.826433Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "sir_toscana_idro_curve_TOS01005791_csv",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "governance_scope_note": "Documents ONLY the declared validity period starting 2025-01-01. MUST NOT be backdated to 2004-2024; historical pre-2025 rating curves and direct discharge measurements remain pending formal SIR Toscana request.",
+  "http_content_type": "text/csv; charset=UTF-8",
+  "http_etag": null,
+  "http_last_modified": null,
+  "license": "CC-BY-4.0_Regione_Toscana_SIR",
+  "local_rel_path": "data/raw/phase1_itc_ombrone/sir_metadata/idro_curve_TOS01005791.csv",
+  "original_filename": "idro_curve_TOS01005791.csv",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "valid_from_2025-01-01_only",
+  "sha256": "324a4189a564c4963d5f07781767570026af5d4e4b6c0a695c8621e37245320f",
+  "size_bytes": 1460,
+  "source_host": "www.sir.toscana.it",
+  "source_id": "HAZ_HYDRO_ARPA_ISPRA",
+  "title": "SIR Toscana \u2014 Scala di deflusso attiva TOS01005791 Sasso d'Ombrone (valida dal 01/01/2025)",
+  "transformations": [],
+  "url": "https://www.sir.toscana.it/archivio/download.php?IDST=idro_curve&IDS=TOS01005791",
+  "version": "SIR_Toscana_active_curve_2025-01-01"
+}

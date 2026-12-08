@@ -82,13 +82,13 @@ def test_phase1_freeze_baseline_commit_and_governance_alignment() -> None:
 
 
 def test_phase1_freeze_reconciles_all_72_manifests_field_by_field() -> None:
-    """Section 2 table must match all 72 committed manifests on stage, source, class, size, and SHA."""
+    """Section 2 table must match all 72 frozen baseline manifests (which must remain unmutated on disk)."""
     text = FREEZE_DOC.read_text(encoding="utf-8")
     rows = _parse_section_table(text, "## 2.")
 
     disk_manifest_paths = sorted(DATA_DIR.rglob("*.manifest.json"))
-    assert len(disk_manifest_paths) == 72
-    assert len(rows) == 72, f"Expected 72 manifest rows in Section 2, got {len(rows)}"
+    assert len(disk_manifest_paths) >= 72
+    assert len(rows) == 72, f"Expected 72 frozen manifest rows in Section 2, got {len(rows)}"
 
     doc_by_path: dict[str, dict[str, object]] = {}
     for row in rows:
@@ -132,12 +132,10 @@ def test_phase1_freeze_reconciles_all_72_manifests_field_by_field() -> None:
             "sha_prefix": str(payload["sha256"])[:16],
         }
 
-    assert set(doc_by_path) == set(disk_by_path), (
-        f"Manifest path mismatch: missing={set(disk_by_path) - set(doc_by_path)}, "
-        f"extra={set(doc_by_path) - set(disk_by_path)}"
-    )
-    for rel_path, expected in disk_by_path.items():
-        actual = doc_by_path[rel_path]
+    missing_frozen = set(doc_by_path) - set(disk_by_path)
+    assert missing_frozen == set(), f"Frozen baseline manifests missing from disk: {missing_frozen}"
+    for rel_path, actual in doc_by_path.items():
+        expected = disk_by_path[rel_path]
         for key in ("stage", "source_id", "epistemic_class", "version", "sha_prefix"):
             assert actual[key] == expected[key], (
                 f"Field {key!r} mismatch for {rel_path}: doc={actual[key]!r} vs disk={expected[key]!r}"
@@ -149,16 +147,18 @@ def test_phase1_freeze_reconciles_all_72_manifests_field_by_field() -> None:
 
 
 def test_phase1_freeze_reconciles_all_22_sources_and_4_transformations() -> None:
-    """Section 4 must match all 22 sources/counts; Section 5 must match all 4 derived GeoPackages."""
+    """Section 4 must match all 22 sources and frozen 72-manifest counts; Section 5 matches 4 GPKGs."""
     text = FREEZE_DOC.read_text(encoding="utf-8")
 
-    # Reconcile Section 4 against config/sources.yaml and actual manifest counts per source_id
+    # Reconcile Section 4 against config/sources.yaml and the 72 frozen baseline manifests
     sources_cfg = yaml.safe_load(SOURCES_YAML.read_text(encoding="utf-8"))["sources"]
     assert len(sources_cfg) == 22
 
+    frozen_sec2_rows = _parse_section_table(text, "## 2.")
+    frozen_paths = {_strip_code(r[2]) for r in frozen_sec2_rows}
     actual_counts: Counter[str] = Counter()
-    for mpath in DATA_DIR.rglob("*.manifest.json"):
-        payload = json.loads(mpath.read_text(encoding="utf-8"))
+    for rel_m in frozen_paths:
+        payload = json.loads((REPO_ROOT / rel_m).read_text(encoding="utf-8"))
         actual_counts[payload["source_id"]] += 1
 
     sec4_rows = _parse_section_table(text, "## 4.")
