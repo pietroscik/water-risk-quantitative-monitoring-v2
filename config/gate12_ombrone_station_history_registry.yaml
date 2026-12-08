@@ -1,0 +1,540 @@
+# Registro storico-stazionale e diagnostica delle discontinuita' — Gate 1.2 / Linea B (Ombrone B1 & Secchia B2)
+# Basato sull'audit empirico diretto delle 14 serie JSON SIR Toscana e dei cataloghi Dext3r ARPAE su disco.
+#
+# Governance vincolante:
+# - La Linea A resta congelata sul commit 963dedd (nessun file di Linea A modificato).
+# - Nessuna serie viene promossa a validata (STATION_METADATA_VALIDATED resta false per entrambi i bacini).
+# - Distinzione rigorosa tra dato osservato, segnale statistico e causa ipotizzata non ancora accertata.
+# - dataset_verified resta 0/22; scientific_data_or_model_approved resta false.
+
+schema_version: "1.1.0"
+gate_id: "GATE_1_2_LINEA_B_STATION_AUDIT_BASELINE"
+linea_a_frozen_baseline_commit: "963dedd0b4127d185b471e9e68a689c6d4f0123e"
+
+reproducibility_and_tooling_disclosure:
+  consolidated_versioned_auditor: "scripts/phase1_audit_gate12_hydrometeo.py"
+  exploratory_diagnostics_status: "NOT_YET_CONSOLIDATED_IN_VERSIONED_CLI"
+  exploratory_scripts_excluded_from_commit:
+    - "diagnose_b1_ombrone.py (scratch esplorativo non committato)"
+    - "audit_b2_secchia_catalog_and_b1_spikes.py (scratch esplorativo non committato)"
+  disclosure_note: >-
+    Le metriche esplorative aggiuntive (screening Pettitt, conteggio picchi >= 200 mm, quantili
+    annui Sasso d'Ombrone e incrocio cataloghi Dext3r su poligono AdBPo) sono state prodotte tramite
+    script esplorativi in sola lettura lasciati fuori dal commit; non costituiscono ancora
+    un'interfaccia consolidata e versionata di riproducibilita' (che sara' consolidata nella fase
+    di ingestione dei metadati SIR e dei CSV Dext3r).
+
+methodological_caveats:
+  pettitt_screening_limit: >-
+    Il test non parametrico di Pettitt applicato alle cumulate o medie annue puo' risentire di anni
+    incompleti, stagionalita', autocorrelazione e variazioni di copertura. Il p-value e' un segnale
+    di screening statistico e NON costituisce da solo un verdetto di discontinuita' fisica.
+  flag_non_promotion_rule: >-
+    I flag P (Prevalidato) e i campi TipoValore vuoti '' NON vengono mai promossi automaticamente
+    a V (Validato); i 4 giorni con TipoValore vuoto in TOS01005791 vanno conservati come
+    UNCLASSIFIED_FLAG_OR_MISSING.
+  level_vs_discharge_separation_rule: >-
+    Il livello idrometrico (B13215, m) e' strettamente distinto dalla portata media giornaliera
+    (B13226, m3/s) e NON puo' mai essere convertito in portata senza scala di deflusso validata.
+
+basin:
+  name: "Ombrone Grossetano a Sasso d'Ombrone"
+  district_code: "ITC"
+  closing_section_station_code: "TOS01005791"
+  official_watershed_manifest: "data/raw/phase1_itc_ombrone/sir_toscana_bacini_sottesi_2022.geojson.manifest.json"
+  official_area_km2: 2687.66
+reference_window: "2004-01-01..2025-12-31"
+window_days: 8036
+
+gate12_three_tier_status:
+  ombrone_b1:
+    ACQUISITION_COMPLETE: true
+    SERIES_QUALITY_AUDITED: true
+    STATION_METADATA_VALIDATED: false
+    independent_from_other_basin: true
+    promotion_note: >-
+      ACQUISITION_COMPLETE attesta le 14 serie giornaliere JSON + catalogo stazioni SIR su disco;
+      restano in attesa i metadati storici ufficiali SIR Toscana (trasferimenti, cambi strumentali,
+      scale di deflusso e semantica ufficiale del passaggio V->P 2011-2025).
+  secchia_b2:
+    ACQUISITION_COMPLETE: false
+    SERIES_QUALITY_AUDITED: false
+    STATION_METADATA_VALIDATED: false
+    independent_from_other_basin: true
+    promotion_note: >-
+      Cataloghi Dext3r verificati sul poligono ufficiale AdBPo Secchia (2.101,53 km2), ma la
+      specifica di estrazione NON equivale ad acquisizione: CSV giornalieri 2004-2025 assenti.
+    dext3r_variable_contracts:
+      discharge_daily:
+        variable_id: "0,0,86400/1,-,-,-/B13226"
+        unit: "M**3/S"
+        catalog_stations_in_basin: 11
+        nominal_2004_2025_note: >-
+          Solo Lugo (idrtl9) copre nominalmente 2003..2026; le altre stazioni principali si fermano
+          nominalmente al 2024-01-01, che NON soddisfa ancora la finestra 2004-2025 ne' dimostra
+          continuita' giornaliera effettiva.
+      precipitation_daily:
+        variable_id: "1,0,86400/1,-,-,-/B13011"
+        unit: "KG/M**2"
+        catalog_simnpr_candidates: 14
+        catalog_idrost_candidates: 15
+        merge_simnpr_and_idrost_allowed: false
+        separation_note: >-
+          Vietato accorpare le 14 serie simnpr e le 15 idrost prima di verificare sovrapposizioni
+          temporali, identificativi, unita', flag e continuita' stazionale.
+      water_level:
+        variable_id: "254,0,0/1,-,-,-/B13215"
+        unit: "M"
+        catalog_series_in_basin: 34
+        convertible_to_discharge_without_rating_curve: false
+
+negative_invariants:
+  allow_automatic_P_to_V_promotion: false
+  allow_empty_flag_reclassification_as_valid: false
+  allow_level_to_discharge_conversion_without_rating_curve: false
+  allow_suspended_or_rejected_series_promotion_to_pass: false
+  allow_simnpr_idrost_unverified_merge: false
+
+pending_official_sir_toscana_requests:
+  - "Storia completa ubicazioni e trasferimenti per le 14 stazioni (inclusa verifica idrografica del poligono di contribuzione per TOS11000052 S. Fiora, 128,88 m fuori dal poligono del bacino sotteso 2022)."
+  - "Registro sostituzioni strumentali e manutenzioni straordinarie (in particolare TOS11000080 Pentolina 2012-2016, TOS11000052 S. Fiora 2010-2011 e 2022-2023, TOS01002779 Campiano 2013-01-20 con verifica incrociata su stazioni vicine)."
+  - "Scale di deflusso, date di validita' e storia sezione per TOS01005791 Sasso d'Ombrone (per accertare se il pavimento di magra 1,44-1,53 m3/s nel 2023-2025 derivi da soglia strumentale, scala di deflusso, variazione di sezione o comportamento idrologico, oltre al regime pre/post 1988)."
+  - "Semantica operativa della distinzione V (Validato) vs P (Prevalidato) 2011-2025 e chiarimento sui 4 giorni con TipoValore vuoto '' in TOS01005791 (da mantenere non classificati/mancanti) e sul flag 'A' del 1992-08-10."
+
+summary_verdicts:
+  total_series_audited: 14
+  discharge_series:
+    total: 1
+    provisional_quantitative_pass_pending_rating_curve_history: 1
+    validated: 0
+  precipitation_series:
+    total: 13
+    provisional_quantitative_pass_pending_metadata_and_p_flag: 8
+    provisional_quantitative_pass_pending_spike_and_metadata: 1
+    suspended_dual_anomaly_pending_sir_clarification: 1
+    not_admissible_gap_threshold: 2
+    rejected_extreme_values_pending_sensor_diagnostics: 1
+    validated: 0
+
+stations:
+  TOS01005791:
+    station_name: "Sasso d'Ombrone"
+    comune: "Cinigiano"
+    provincia: "GR"
+    variable_family: "discharge"
+    sir_tipo_dati: "IDROMETRIA - Aggregazione portata giornaliera"
+    unit: "mc/s"
+    elevation_mslm: 68.0
+    coords_wgs84: [11.321926262079, 42.9348841152103]
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/q_TOS01005791_sasso_dombrone.json.manifest.json"
+    full_record_span: "1940-01-01..2026-10-08"
+    window_2004_2025:
+      missing_pct: 0.66
+      max_gap_days: 8
+      duplicate_dates: 0
+      negative_values: 0
+      flags_breakdown: {V: 7979, "@": 53, "": 4}
+      empty_flag_handling: "PRESERVE_AS_UNCLASSIFIED_OR_MISSING_NEVER_RECLASSIFY_AS_VALID"
+      last_V_date: "2025-12-31"
+      first_P_date_in_window: null
+      note_P_flag_2026_only: "239 giorni con flag P presenti solo nel 2026 (fuori finestra 2004-2025)."
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_mean: {significant_p_lt_0_05: false, p_approx: 0.4154, role: "screening_only"}
+      pettitt_1940_2025_annual_mean: {significant_p_lt_0_05: true, p_approx: 0.0067, change_year_start_new_regime: 1988, pct_shift: -31.83, role: "screening_only"}
+      observed_anomalies:
+        - "4 giorni nella finestra 2004-2025 con TipoValore vuoto '' (2014-07-30: 47.702 m3/s; 2024-11-17: 4.495; 2024-12-13: 13.095; 2024-12-25: 20.438) + 1 giorno storico con flag non documentato 'A' (1992-08-10): da conservare come mancanti/non classificati, mai promossi a V."
+        - "Pavimento di magra piatto nel triennio 2023-2025 (minimi annui 1.525, 1.454, 1.444 m3/s con p10 1.621, 1.525, 1.516 m3/s rispetto a 0.061-0.90 m3/s in precedenti anni secchi): segnale diagnostico di causa non ancora accertata (soglia strumentale, scala di deflusso, modifica di sezione o caratteristica idrologica)."
+        - "25 anni incompleti/mancanti nella serie storica 1940-2025 (inclusi 1974-1981 e 2003) e segnale statistico Pettitt al 1988 (-31.8%, solo screening)."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      rating_curve_validity_dates: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_RATING_CURVE_HISTORY"
+
+  TOS01001284:
+    station_name: "Radda in Chianti"
+    comune: "Radda in Chianti"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 495.0
+    coords_wgs84: [11.377583, 43.489667]
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS01001284.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.012
+      max_gap_days: 1
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2010-12-31"
+      first_P_date_in_window: "2011-01-01"
+      v_vs_p_mean_mm_day: {V: 2.5704, P: 2.5917}
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 1.0, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Transizione netta V->P dal 2011-01-01 (68,2% della finestra 2004-2025 e' Prevalidato P; nessuna promozione automatica di P a V)."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
+
+  TOS01002779:
+    station_name: "Campiano"
+    comune: "Poggibonsi"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 500.0
+    coords_wgs84: [11.246444, 43.457333]
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS01002779.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.1
+      max_gap_days: 3
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2010-12-31"
+      first_P_date_in_window: "2011-01-01"
+      v_vs_p_mean_mm_day: {V: 3.246, P: 3.3791}
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.7045, role: "screening_only"}
+      days_ge_200mm_count: 1
+      observed_anomalies:
+        - "Picco isolato osservato in flag P: 348.6 mm il 2013-01-20 (totale annuo 2013 = 1842.5 mm). Richiede verifica incrociata con stazioni vicine e archivio SIR, ma NON viene respinto soltanto per coincidenza temporale con l'anomalia di Pentolina."
+        - "Transizione netta V->P dal 2011-01-01."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_SPIKE_AND_METADATA"
+
+  TOS11000015:
+    station_name: "Roccatederighi"
+    comune: "Roccastrada"
+    provincia: "GR"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 525.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000015.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 6.645
+      max_gap_days: 519
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2015-07-19"
+      first_P_date_in_window: "2012-01-24"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.602, role: "screening_only"}
+      days_ge_200mm_count: 1
+      observed_anomalies:
+        - "Gap massimo continuo di 519 giorni (supera la soglia massima di 90 giorni); osservati 250.8 mm il 2017-09-01 in flag P."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "NOT_ADMISSIBLE_GAP_THRESHOLD"
+
+  TOS11000019:
+    station_name: "Castelnuovo B.ga"
+    comune: "Castelnuovo Berardenga"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 350.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000019.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.859
+      max_gap_days: 55
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2016-11-24"
+      first_P_date_in_window: "2011-12-30"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.9785, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Flag V/P alternati nel 2011-2016 e periodo di inattivita' fino a 55 giorni."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
+
+  TOS11000051:
+    station_name: "Montenero"
+    comune: "Castel del Piano"
+    provincia: "GR"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 363.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000051.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.834
+      max_gap_days: 58
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2016-11-24"
+      first_P_date_in_window: "2012-01-22"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 1.0, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Flag V/P alternati nel 2012-2016 e periodo di inattivita' fino a 58 giorni."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
+
+  TOS11000052:
+    station_name: "S. Fiora"
+    comune: "Santa Fiora"
+    provincia: "GR"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 687.0
+    coords_match_sir_registry: true
+    inside_official_watershed: false
+    distance_to_watershed_m: 128.88
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000052.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.087
+      max_gap_days: 2
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2014-12-09"
+      first_P_date_in_window: "2011-01-02"
+      v_vs_p_mean_mm_day: {V: 2.6121, P: 2.0494}
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: true, p_approx: 0.028, change_year_start_new_regime: 2011, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "DOPPIA ANOMALIA DA CHIARIRE (causa non accertata): (1) segnale statistico di discontinuita' sulle cumulate annue al 2011 (Pettitt di screening p=0.028: media ~1261 mm/anno nel 2004-2010 vs ~575 mm/anno nel 2011-2022 e ~1000 mm/anno nel 2023-2024, pur con 0.087% mancanti); (2) le coordinate ricadono 128.88 m fuori dal poligono del bacino sotteso Sasso d'Ombrone 2022, circostanza che richiede verifica idrografica sul dominio di contribuzione pluviometrica."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "SUSPENDED_DUAL_ANOMALY_PENDING_SIR_CLARIFICATION"
+
+  TOS11000058:
+    station_name: "Castiglione d'Orcia"
+    comune: "Castiglione d'Orcia"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 510.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000058.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.585
+      max_gap_days: 13
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2015-12-31"
+      first_P_date_in_window: "2012-01-23"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.5777, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Flag V/P alternati nel 2012-2015, solo P dal 2016."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
+
+  TOS11000059:
+    station_name: "Ripa d'Orcia"
+    comune: "Castiglione d'Orcia"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 530.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000059.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.498
+      max_gap_days: 12
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2015-12-31"
+      first_P_date_in_window: "2012-01-23"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 1.0, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Flag V/P alternati nel 2012-2015, solo P dal 2016."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
+
+  TOS11000061:
+    station_name: "Radicofani"
+    comune: "Radicofani"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 790.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000061.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.174
+      max_gap_days: 3
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2016-11-24"
+      first_P_date_in_window: "2011-01-20"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.7045, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Flag V/P alternati nel 2011-2016; media giornaliera P (2.08 mm) superiore del 19.7% a V (1.74 mm), da verificare con storia sensore."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
+
+  TOS11000067:
+    station_name: "Buonconvento"
+    comune: "Buonconvento"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 147.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000067.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 3.111
+      max_gap_days: 231
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2016-11-24"
+      first_P_date_in_window: "2011-11-02"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.4811, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Gap massimo continuo di 231 giorni (supera la soglia massima di 90 giorni)."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "NOT_ADMISSIBLE_GAP_THRESHOLD"
+
+  TOS11000080:
+    station_name: "Pentolina"
+    comune: "Chiusdino"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 455.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000080.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 14.759
+      max_gap_days: 523
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2015-07-15"
+      first_P_date_in_window: "2011-12-30"
+      v_vs_p_mean_mm_day: {V: 2.4164, P: 6.3154}
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.9171, role: "screening_only"}
+      days_ge_200mm_count: 27
+      observed_anomalies:
+        - "DATO OSSERVATO ANOMALO (causa strumentale ipotizzata, non ancora accertata senza metadati SIR): 27 giorni >= 200 mm tra 2012-12 e 2014-02 con valori fino a 620.8 mm/giorno (2012-12-29), 591.6 mm/g (2013-01-15), 611.2 mm/g (2014-01-23) e totali annui di 5249.0 mm (2012), 6181.6 mm (2013) e 3471.4 mm in 44 giorni (2014), tutti marcati P (Prevalidato)."
+        - "Supera inoltre entrambe le soglie di copertura (14.76% mancanti > 10%, gap max 523 giorni > 90 giorni)."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "REJECTED_EXTREME_VALUES_PENDING_SENSOR_DIAGNOSTICS"
+
+  TOS11000082:
+    station_name: "Monteroni Arbia Biena"
+    comune: "Monteroni d'Arbia"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 162.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000082.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 2.414
+      max_gap_days: 56
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2015-12-30"
+      first_P_date_in_window: "2011-12-30"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 0.7435, role: "screening_only"}
+      days_ge_200mm_count: 1
+      observed_anomalies:
+        - "Evento estremo osservato 226.0 mm il 2015-08-24 (flag V); gap max 56 giorni; flag V/P misti 2011-2015."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
+
+  TOS11000087:
+    station_name: "Gaiole in Chianti"
+    comune: "Gaiole in Chianti"
+    provincia: "SI"
+    variable_family: "precipitation"
+    sir_tipo_dati: "PLUVIOMETRIA - Aggregazione a 24 ore (0-24)"
+    unit: "mm"
+    elevation_mslm: 365.0
+    coords_match_sir_registry: true
+    inside_official_watershed: true
+    distance_to_watershed_m: 0.0
+    manifest: "data/raw/phase1_itc_ombrone/p_TOS11000087.json.manifest.json"
+    window_2004_2025:
+      missing_pct: 0.249
+      max_gap_days: 5
+      duplicate_dates: 0
+      negative_values: 0
+      last_V_date: "2016-11-24"
+      first_P_date_in_window: "2012-01-22"
+    homogeneity_and_discontinuity_diagnostics:
+      pettitt_2004_2025_annual_total: {significant_p_lt_0_05: false, p_approx: 1.0, role: "screening_only"}
+      days_ge_200mm_count: 0
+      observed_anomalies:
+        - "Flag V/P alternati nel 2012-2016, solo P dal 2017."
+    historical_metadata_status:
+      relocations_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+      instrument_changes_history: "AWAITING_SIR_TOSCANA_RESPONSE"
+    series_verdict: "PROVISIONAL_QUANTITATIVE_PASS_PENDING_METADATA_AND_P_FLAG"
