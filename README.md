@@ -2,9 +2,13 @@
 
 Nuova implementazione pulita, empirica e riproducibile per la misurazione quantitativa del rischio idrico in Italia a partire da fonti ufficiali, separata dal repository congelato `v1` (`https://github.com/pietroscik/water-risk-quantitative-monitoring.git`).
 
-> **Stato corrente:** **Fase 0 chiusa su architettura, contratti, governance e test (`phase_0_approved: true`, `scientific_data_or_model_approved: false`) — ingresso controllato al Gate di Fattibilità Fase 1.**
+> **Stato corrente (aggiornato al 15/12/2026):** **Fase 0 chiusa (`phase_0_approved: true`); Fase 1 in corso con acquisizione empirica attiva (`96` manifest `SHA-256` versionati, `0` binari in Git; `dataset_verified = 0/22`; `scientific_data_or_model_approved: false`; `STATION_METADATA_VALIDATED: false`).**
 >
-> Pilota confermato: **Opzione 3** (due sottobacini in distretti differenti; candidati iniziali **Secchia (`ITB`)** e **Sele (`ITF`)**, in stato `pending_data_feasibility`). Nessun modello statistico, simulazione o aggregazione viene implementato prima della validazione dei dati reali.
+> - **Coppia pilota confermata (Opzione 3):** **Secchia (`ITB`, `CODBAC 001086`)** + **Ombrone Grossetano a Sasso d'Ombrone (`ITC`, `TOS01005791`)**; **Sele (`ITF`)** sospeso in stato `pending_institutional_data`.
+> - **Linea A (Contratti semantici e GIS):** congelata su **`963dedd`** (`72` manifest di freeze Phase 1 immutabili).
+> - **Linea B1 (Ombrone — SIR Toscana):** `14` serie giornaliere + `2` documenti pubblici SIR (`dbbd599`); richiesta formale metadati inviata al SIR Toscana (`15/12/2026`); validazione metrologica aperta.
+> - **Linea B2 (Secchia — ARPAE Dext3r):** `11` serie reali (`22` manifest ZIP+CSV) acquisite e auditate con l'adapter multi-blocco v3 (`ee0f2f3`, `6ce4ba6`); richiesta formale metadati inviata ad ARPAE-SIMC (`15/12/2026`); Gate 1.2 ancora aperto.
+> - Nessun modello statistico, simulazione, `AAL`, `VaR`, `TVaR` o aggregazione multirischio è implementato o autorizzato prima della validazione scientifica dei dati reali.
 
 ## Principi non negoziabili
 
@@ -16,17 +20,25 @@ Nuova implementazione pulita, empirica e riproducibile per la misurazione quanti
 6. **Crosswalk geografici `LAU × Sottobacino` specifici per variabile** con separazione esplicita `regione / distretto / bacino / sottobacino` sui 7 Distretti Idrografici vigenti (`ITA`, `ITB`, `ITC`, `ITE`, `ITF`, `ITG`, `ITH`, distinti dal soppresso `ITD` Serchio), divieto di join sul solo centroide, controlli di conservazione e verifica del supporto fisico/economico.
 7. **Riproducibilità completa** verificata in ambiente Python pulito e tramite CI GitHub Actions (`.github/workflows/phase_gates.yml`).
 
-## Documentazione di Fase 0
+## Documentazione principale
 
-- [Specifica Scientifica e Architetturale v2.0](docs/methodology/architectural_spec_v2.md)
-- [Inventario e Matrice delle 19 Fonti Ufficiali](docs/source_inventory.md)
-- [Protocollo di Validazione e Phase Gates](docs/validation_protocol.md)
-- [Protocollo e Registro di Audit `v1 → v2`](docs/methodology/v1_audit_triage_protocol.md)
-- [Dizionario Dati Canonico](docs/data_dictionary/core_schema.md)
+- **Fase 0 — Architettura e contratti:**
+  - [Specifica Scientifica e Architetturale v2.0](docs/methodology/architectural_spec_v2.md)
+  - [Inventario e Matrice delle 22 Fonti Ufficiali](docs/source_inventory.md)
+  - [Protocollo di Validazione e Phase Gates](docs/validation_protocol.md)
+  - [Protocollo e Registro di Audit `v1 → v2`](docs/methodology/v1_audit_triage_protocol.md)
+  - [Dizionario Dati Canonico](docs/data_dictionary/core_schema.md)
+- **Fase 1 — Audit e baseline:**
+  - [Riepilogo Stato Fase 1 (`96` manifest)](docs/phase1_feasibility_summary.md)
+  - [Freeze Tecnico Phase 1 (`72` manifest baseline)](docs/audits/PHASE1_TECHNICAL_FREEZE_2026-12-08.md)
+  - [Consolidamento Semantico Gate 1.3 — Linea A (`963dedd`)](docs/audits/PHASE1_GATE13_SEMANTIC_CONSOLIDATION.md)
+  - [Baseline Linea B — Ombrone B1 & Secchia B2](docs/audits/PHASE1_LINEAB_B1_OMBRONE_AND_B2_SECCHIA_STATUS.md)
+  - [Audit Empirico Linea B2 — Secchia ARPAE Dext3r](docs/audits/PHASE1_B2_SECCHIA_DEXT3R_PILOT_AUDIT.md)
 
-## Verifica dei Gate di Fase 0
+## Verifica dei Gate e della Suite di Test
 
 ```powershell
-python scripts/check_phase0_gates.py
+python scripts/check_phase0_gates.py          # CI: verifica manifest e contratti (raw assenti)
+python scripts/check_phase0_gates.py --require-raw-files  # Locale: verifica contenuto + SHA-256 su disco
 python -m pytest -v
 ```

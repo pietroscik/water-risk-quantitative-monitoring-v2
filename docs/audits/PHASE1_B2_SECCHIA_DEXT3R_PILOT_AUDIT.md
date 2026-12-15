@@ -107,3 +107,28 @@ Classificazione: **`CANDIDATE_SPATIAL_OVERLAP_PENDING_STATION_IDENTITY_VALIDATIO
 | `Baiso (idrost / B13011)` | `ACQUIRED_SHA256_VERIFIED` *(con manifest verificato su disco)* | `QUANTITATIVELY_AUDITED_WITH_RESERVATIONS` (`INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW`) | `DIAGNOSTIC_AND_INVENTORY_ONLY` | `EMPIRICAL_DIAGNOSTIC_UNAPPROVED` |
 
 Stato globale invariato: **`dataset_verified = 0/22`**, **`scientific_data_or_model_approved = false`**, **`STATION_METADATA_VALIDATED = false`**, **Linea A congelata su `963dedd`**.
+
+---
+
+## 9. Estensione Ondata 2 e Ondata 3 (`8` nuove serie / `16` manifest — `6ce4ba6`)
+
+In data `15/12/2026` sono state acquisite, congelate con doppia catena `SHA-256` (ZIP + CSV) e auditate tramite l'adapter v3 **otto ulteriori serie reali Dext3r** (`16` nuovi manifest, portando il bacino Secchia a **`11` serie reali / `22` manifest Dext3r** su **`96` manifest totali** nel repository). Tutte e `8` le serie sono state riconciliate al `100%` sul catalogo ufficiale senza modifiche all'adapter.
+
+### 9.1 Audit individuale sulle finestre proprie (nessuna finestra comune artificiale)
+
+| Serie & Rete (`task` ID) | Classe epistemica | Finestra propria | Validi (`%`) | Vuote / Gap max | Zeri (`0.0`) | Media / Max | Pettitt (`>= 95%`) | `TEMPORAL_COVERAGE_STATUS` / Note |
+| --- | --- | --- | --- | --- | ---: | --- | --- | --- |
+| **Ponte Bacchello** `idrtl9` (`36783a83`) | `OFFICIAL_DERIVED_PRODUCT` | `2004–2023` (`7.305` gg) | `6.209` (`84,997%`) | `1.096` / `366` gg (`2004`) | **`0`** | `21,94` / `478,72 m³/s` | `p = 0,8097` (`17` anni, `3` esclusi) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` |
+| **Ponte Alto** `idrtl9` (`f44122bc`) | `OFFICIAL_DERIVED_PRODUCT` | `2004–2023` (`7.305` gg) | `6.574` (`89,993%`) | `731` / `366` gg (`2004`) | **`0`** | `19,45` / `539,18 m³/s` | `p = 0,9828` (`18` anni, `2` esclusi) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` |
+| **Civago** `simnpr` (`b472d810`, `1.051 m`) | `DIRECT_OBSERVATION` | `2004–2025` (`8.036` gg) | `7.988` (`99,403%`) | `48` / `9` gg | `4.563` | `5,67` / `210,2 mm` | `p = 0,2519` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` · `1` estremo `>= 200 mm` da rivedere |
+| **Ca' de Caroli** `simnpr` (`d5ce15a7`, `98 m`) | `DIRECT_OBSERVATION` | `2004–2025` (`8.036` gg) | `7.513` (`93,492%`) | `523` / `463` gg (`2008–2010`) | `4.750` | `2,15` / `101,8 mm` | `p = 1,0000` (`18` anni, `4` esclusi) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` |
+| **Ponte Cavola** `simnpr` (`5df1f87f`, `367 m`) | `DIRECT_OBSERVATION` | `2004–2025` (`8.036` gg) | `8.026` (`99,876%`) | `10` / `2` gg | `4.699` | `2,33` / `151,6 mm` | `p = 1,0000` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` *(copertura/screening base; metrologia pendente)* |
+| **Pavullo** `simnpr` (`6a0b9a1b`, `687 m`) | `DIRECT_OBSERVATION` | `2004–2025` (`8.036` gg) | `8.016` (`99,751%`) | `20` / `5` gg | `5.463` | `2,17` / `134,0 mm` | `p = 1,0000` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` *(copertura/screening base; metrologia pendente)* |
+| **Collagna** `simnpr` (`7f7b2806`, `832 m`) | `DIRECT_OBSERVATION` | `2004–2025` (`8.036` gg) | `8.019` (`99,788%`) | `17` / `10` gg | `4.968` | `4,75` / `204,8 mm` | `p = 0,4657` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` · `1` estremo `>= 200 mm` da rivedere |
+| **S. Valentino** `simnpr` (`4099735f`, `302 m`) | `DIRECT_OBSERVATION` | `2004–2025` (`8.036` gg) | `7.176` (`89,298%`) | `860` / `459` gg (`2018–2019`) | `4.640` | `2,14` / `111,6 mm` | `p = 1,0000` (`16` anni, `6` esclusi) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` |
+
+### 9.2 Principali evidenze e stato Gate 1.2 Secchia
+- **Localizzazione degli zeri di Lugo:** né `Ponte Bacchello` (`0` zeri, `min 0,01 m³/s`) né `Ponte Alto` (`0` zeri, `min 0,01 m³/s`) registrano portate nulle nel `2022–2023`, indicando che i `271` zeri dal luglio 2022 di `Lugo` non riflettono un'asciutta estesa al tratto di valle (causa comunque aperta in attesa di riscontro ARPAE).
+- **Richiesta istituzionale inviata:** in data `15/12/2026` è stata inviata richiesta formale ad ARPAE-SIMC (`simc-urp@arpae.it`, CC `dext3r@arpae.it`) per scale di deflusso `Lugo`, divergenza `Baiso simnpr`/`idrost`, assenza di flag nei CSV Dext3r e storia stazionale.
+- **Gate 1.2 Secchia:** resta **aperto** (`STATION_METADATA_VALIDATED: false`, `dataset_verified = 0/22`, `scientific_data_or_model_approved = false`).
+

@@ -211,6 +211,63 @@ def test_b2_pilot_manifests_cross_consistency_and_optional_disk_check() -> None:
             assert prov.parent_archive_sha256_link_verified is True
 
 
+def test_all_dext3r_zip_csv_manifest_pairs_chain_and_epistemic_consistency() -> None:
+    """Verify every Dext3r ZIP/CSV manifest pair in data/raw/.../dext3r for SHA-256 chain & epistemic rules."""
+    zip_manifests = sorted(DEXT3R_RAW_DIR.glob("dexter-*.zip.manifest.json"))
+    csv_manifests = sorted(DEXT3R_RAW_DIR.glob("dexter-*.csv.manifest.json"))
+    assert len(zip_manifests) == len(csv_manifests) >= 11
+
+    zip_by_req = {p.name.removeprefix("dexter-").removesuffix(".zip.manifest.json"): p for p in zip_manifests}
+    csv_by_req = {p.name.removeprefix("dexter-").removesuffix(".csv.manifest.json"): p for p in csv_manifests}
+    assert set(zip_by_req) == set(csv_by_req)
+
+    for req, zm_path in sorted(zip_by_req.items()):
+        cm_path = csv_by_req[req]
+        zm = json.loads(zm_path.read_text(encoding="utf-8"))
+        cm = json.loads(cm_path.read_text(encoding="utf-8"))
+
+        assert cm["parent_archive_sha256"] == zm["sha256"]
+        assert cm["parent_archive_filename"] == zm["original_filename"] == f"dexter-{req}.zip"
+        assert cm["original_filename"] == f"dexter-{req}.csv"
+        assert zm["transformations"] == [] and cm["transformations"] == []
+        assert zm["size_bytes"] > 0 and cm["size_bytes"] > 0
+
+        for key in (
+            "dext3r_request_id",
+            "station_id",
+            "station_name",
+            "network",
+            "variable_id",
+            "unit",
+            "reference_period",
+            "epistemic_class",
+            "source_host",
+        ):
+            assert zm[key] == cm[key]
+
+        # Enforce systematic epistemic criterion: B13011 rainfall -> DIRECT_OBSERVATION;
+        # B13226 rating-curve discharge -> OFFICIAL_DERIVED_PRODUCT
+        if zm["variable_id"].endswith("/B13011"):
+            assert zm["epistemic_class"] == "DIRECT_OBSERVATION"
+        elif zm["variable_id"].endswith("/B13226"):
+            assert zm["epistemic_class"] == "OFFICIAL_DERIVED_PRODUCT"
+        else:
+            pytest.fail(f"Unexpected Dext3r variable_id in {zm_path.name}: {zm['variable_id']}")
+
+        zip_bin = DEXT3R_RAW_DIR / f"dexter-{req}.zip"
+        csv_bin = DEXT3R_RAW_DIR / f"dexter-{req}.csv"
+        if zip_bin.is_file() and csv_bin.is_file():
+            prov = verify_csv_against_manifest(
+                csv_bin,
+                cm_path,
+                parent_zip_path=zip_bin,
+                parent_zip_manifest_path=zm_path,
+            )
+            assert prov.csv_verified_against_manifest is True
+            assert prov.parent_zip_verified_against_manifest is True
+            assert prov.parent_archive_sha256_link_verified is True
+
+
 def test_multiblock_verbatim_raw_text_unforgeable_provenance_and_parent_zip_checks(
     tmp_path: Path,
 ) -> None:
