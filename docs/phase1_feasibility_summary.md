@@ -1,4 +1,4 @@
-# Fase 1 — Riepilogo Stato Gate 1.1, 1.2 e 1.3 (aggiornato a 96 manifest)
+# Fase 1 — Riepilogo Stato Gate 1.1, 1.2 e 1.3 (aggiornato a 128 manifest)
 
 - **Coppia pilota confermata:** **Secchia (`ITB`, `CODBAC 001086`)** + **Ombrone Grossetano a Sasso d'Ombrone (`ITC`, `TOS01005791`)**; **Sele (`ITF`)** sospeso in stato `pending_institutional_data`.
 - **Stato validazione scientifica:** **`0 / 22`** fonti promosse a `dataset_verified: true`; **`scientific_data_or_model_approved: false`**; **`STATION_METADATA_VALIDATED: false`**; nessun modello di perdita o aggregazione implementato.
@@ -13,34 +13,34 @@
 | **1.2 Ombrone (Linea B1) — acquisizione e anagrafica** | **Completata** (`dbbd599`) | `14` serie giornaliere JSON (`2004–2025`), anagrafica riconciliata programmaticamente dai raw, `2` documenti pubblici SIR (`idro_curve_TOS01005791.csv` valida solo dal `01/01/2025`, `criteri_di_validazione_e_cd.pdf`). `S. Fiora` (`Bacino Fiora`) esclusa dalle `12` interne e conservata in archivio; `Pentolina` rigettata (`27` gg `>= 200 mm` in `P`). |
 | **1.2 Ombrone (Linea B1) — validazione metrologica** | **Aperto** | Richiesta formale a 7 punti inviata al SIR Toscana (`servizio.idrologico@regione.toscana.it`, `15/12/2026`) per scale `2004–2024`, misure dirette, zeri idrometrici (`54,46` vs `54,68 m`), storia stazionale, flag `'A'`/`""`, stato `P` e dati a 15'. |
 | **1.2 Secchia (Linea B2) — catalogo e adapter v3** | **PASS tecnico** (`ee0f2f3`) | Catalogo deterministico da `73` serie (`11` `B13226`, `15` `simnpr`, `15` `idrost`, `32` `B13215` separati); adapter 4-blocchi v3 con verifica `SHA-256` non falsificabile (`VerifiedDext3rProvenance`) e CI verde su Python `3.11–3.13`. |
-| **1.2 Secchia (Linea B2) — acquisizione e audit empirico** | **Aperto (in corso)** | Acquisite e auditate su disco **`11` serie reali (`22` manifest ZIP+CSV)**: `3` portate `idrtl9` (`Lugo`, `Ponte Bacchello`, `Ponte Alto`), `7` piogge `simnpr` (`Baiso`, `Civago`, `Ca' de Caroli`, `Ponte Cavola`, `Pavullo`, `Collagna`, `S. Valentino`) e `1` controllo storico `idrost` (`Baiso`, `merge_performed: false`). Finestre temporali preservate individualmente (`2004–2023` vs `2004–2025`, nessuna finestra comune artificiale). Richiesta formale inviata ad ARPAE-SIMC (`15/12/2026`). |
+| **1.2 Secchia (Linea B2) — acquisizione e audit empirico** | **Acquisizione operativa completata; validazione metrologica aperta** | Acquisite e auditate su disco **`27` serie reali (`54` manifest ZIP+CSV)**: **`15/15` (`100%`)** pluviometri `simnpr` (`B13011`), **`11/11` (`100%`)** sezioni di portata `idrtl9` (`B13226`), più `1` controllo storico `idrost` (`Baiso`, `merge_performed: false`). Finestre temporali preservate individualmente (`2004–2023` vs `2004–2025`, nessuna finestra comune artificiale). Richiesta formale inviata ad ARPAE-SIMC (`15/12/2026`). |
 | **1.3 Acquisizione e contratti semantici (Linea A)** | **Congelata (`963dedd`)** | Acquisiti e auditati sui `98` comuni pilota non-sliver: IdroGEO, ISTAT Popolazione `2025`, ISTAT ASIA `2024`, AdE Catasto `2025`, vettori PGRA/frane/ISTAT 2021, supporto produttivo CORINE/ISPRA e `4` GPKG derivati; contratti runtime attivi in `semantic_contracts.py`. |
 | **1.3 Crosswalk vettoriale `LAU × sottobacino`** | **Da completare** | Deferito esplicitamente (bloccato in `semantic_contracts.py` fino alla chiusura metrologica di Fase 1). |
 
-## 2. Riconciliazione manifest SHA-256 versionati (`96` manifest, `0` file raw in Git)
+## 2. Riconciliazione manifest SHA-256 versionati (`128` manifest, `0` file raw in Git)
 
-I file raw binari/JSON/CSV/ZIP sono esclusi da Git (`.gitignore`); in repository sono versionati **`96` file `.manifest.json`** (`72` del freeze Phase 1 + `2` metadati pubblici SIR Toscana + `22` acquisizioni Dext3r Secchia):
+I file raw binari/JSON/CSV/ZIP sono esclusi da Git (`.gitignore`); in repository sono versionati **`128` file `.manifest.json`** (`72` del freeze Phase 1 + `2` metadati pubblici SIR Toscana + `54` acquisizioni Dext3r Secchia):
 
 - `data/processed/phase1_gate13_derived/`: `4` manifest (derivati geospaziali Gate 1.3)
 - `data/raw/phase1_gate13/`: `11` manifest (`idrogeo`, ISTAT `22_289`, ISTAT `183_285` ASIA, AdE Catasto `2025`)
 - `data/raw/phase1_gate13_vectors/`: `13` manifest (`2` ISPRA frane, `3` ISTAT 2021, `8` PGRA alluvioni)
 - `data/raw/phase1_geometries/`: `10` manifest (`1` AdBAM, `8` AdBPo, `1` ISTAT)
 - `data/raw/phase1_hydrometeo/secchia_itb/`: `6` manifest (cataloghi Dext3r e feed di riferimento)
-- `data/raw/phase1_hydrometeo/secchia_itb/dext3r/`: **`22` manifest** (`11` coppie ZIP originale + CSV estratto, con catena `parent_archive_sha256`)
+- `data/raw/phase1_hydrometeo/secchia_itb/dext3r/`: **`54` manifest** (`27` coppie ZIP originale + CSV estratto, con catena `parent_archive_sha256`: `15` `simnpr` + `11` `idrtl9` + `1` `idrost`)
 - `data/raw/phase1_hydrometeo/sele_itf/`: `2` manifest (`pending_institutional_data`)
 - `data/raw/phase1_itc_ombrone/`: `17` manifest (`14` serie giornaliere SIR Toscana + bacino/anagrafica/report)
 - `data/raw/phase1_itc_ombrone/sir_metadata/`: `2` manifest (`idro_curve_TOS01005791.csv`, `criteri_di_validazione_e_cd.pdf`)
 - `data/raw/phase1_productive_support/`: `9` manifest (`2` CORINE CLC 2018, `7` ISPRA consumo di suolo)
 
-Il contratto `audit_empirical_data_stage` in `src/water_risk/contracts.py` distingue rigorosamente `CONTENT_AND_SHA256_VERIFIED` (verifica locale su disco con `--require-raw-files`: **`96/96` verificati localmente**) da `METADATA_ONLY_RAW_ABSENT` (verifica strutturale dei soli manifest in CI, senza mai dichiarare verificato il contenuto raw).
+Il contratto `audit_empirical_data_stage` in `src/water_risk/contracts.py` distingue rigorosamente `CONTENT_AND_SHA256_VERIFIED` (verifica locale su disco con `--require-raw-files`: **`128/128` verificati localmente**) da `METADATA_ONLY_RAW_ABSENT` (verifica strutturale dei soli manifest in CI, senza mai dichiarare verificato il contenuto raw).
 
-## 3. Coerenza delle classificazioni epistemiche sui `96` manifest
+## 3. Coerenza delle classificazioni epistemiche sui `128` manifest
 
-Distribuzione attuale sui `96` manifest: **`53` `DIRECT_OBSERVATION`**, **`43` `OFFICIAL_DERIVED_PRODUCT`**.
+Distribuzione attuale sui `128` manifest: **`69` `DIRECT_OBSERVATION`**, **`59` `OFFICIAL_DERIVED_PRODUCT`**.
 
-Criterio applicato alle acquisizioni idrometeorologiche Dext3r (`22` manifest):
-- **Precipitazione cumulata giornaliera `B13011` (`simnpr`, `idrost` — `16` manifest ZIP+CSV):** classificata **`DIRECT_OBSERVATION`**, in quanto accumulo pluviometrico giornaliero diretto su 24h UTC (coerente con i `13` pluviometri giornalieri SIR Toscana di Ombrone).
-- **Portata media giornaliera `B13226` (`idrtl9` — `6` manifest ZIP+CSV):** classificata **`OFFICIAL_DERIVED_PRODUCT`**, in quanto la portata fluviale `Q` non è una misura diretta ma deriva indirettamente dal livello idrometrico `H` tramite scala di deflusso empirica `Q = f(H)` (oltre all'aggregazione giornaliera).
+Criterio applicato alle acquisizioni idrometeorologiche Dext3r (`54` manifest):
+- **Precipitazione cumulata giornaliera `B13011` (`15` `simnpr` + `1` `idrost` — `32` manifest ZIP+CSV):** classificata **`DIRECT_OBSERVATION`**, in quanto accumulo pluviometrico giornaliero diretto su 24h UTC (coerente con i `13` pluviometri giornalieri SIR Toscana di Ombrone).
+- **Portata media giornaliera `B13226` (`11` `idrtl9` — `22` manifest ZIP+CSV):** classificata **`OFFICIAL_DERIVED_PRODUCT`**, in quanto la portata fluviale `Q` non è una misura diretta ma deriva indirettamente dal livello idrometrico `H` tramite scala di deflusso empirica `Q = f(H)` (oltre all'aggregazione giornaliera).
 - **Nota di riconciliazione storica con il freeze B1:** nel baseline congelato del 7–8 dicembre (`72` manifest, non riscritto retroattivamente), `q_TOS01005791_sasso_dombrone.json.manifest.json` riporta `DIRECT_OBSERVATION`. Tale disallineamento storico rispetto al criterio più rigoroso adottato in B2 (`OFFICIAL_DERIVED_PRODUCT` per le portate da scala di deflusso) è registrato esplicitamente come riserva documentale senza alterare il freeze storico.
 
 ## 4. Semantica IdroGEO: Alluvioni cumulative vs. Frane mutuamente esclusive

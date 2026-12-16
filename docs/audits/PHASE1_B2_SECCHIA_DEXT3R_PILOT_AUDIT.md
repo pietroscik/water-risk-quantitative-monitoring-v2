@@ -132,3 +132,41 @@ In data `15/12/2026` sono state acquisite, congelate con doppia catena `SHA-256`
 - **Richiesta istituzionale inviata:** in data `15/12/2026` è stata inviata richiesta formale ad ARPAE-SIMC (`simc-urp@arpae.it`, CC `dext3r@arpae.it`) per scale di deflusso `Lugo`, divergenza `Baiso simnpr`/`idrost`, assenza di flag nei CSV Dext3r e storia stazionale.
 - **Gate 1.2 Secchia:** resta **aperto** (`STATION_METADATA_VALIDATED: false`, `dataset_verified = 0/22`, `scientific_data_or_model_approved = false`).
 
+---
+
+## 10. Completamento Ondate 4–7 (`16` nuove serie / `32` manifest — `15/15 simnpr` + `11/11 idrtl9` = `128` manifest totali)
+
+Tra il `15/12/2026` e il `16/12/2026` sono state acquisite, congelate con doppia catena `SHA-256` (ZIP + CSV) e auditate con l'adapter v3 le rimanenti **`16` serie operative Dext3r** (`8` pluviometri `simnpr` + `8` sezioni di portata `idrtl9`), raggiungendo il **100% del catalogo operativo Secchia** (`15/15` `simnpr` + `11/11` `idrtl9`, più `1` controllo storico `Baiso idrost` = **`27` coppie ZIP/CSV / `54` manifest Dext3r** su **`128` manifest totali**). Tutte le `16` serie sono state riconciliate al `100%` sul catalogo ufficiale senza alcuna modifica all'adapter.
+
+### 10.1 Audit individuale sulle finestre proprie (Ondata 4–5: completamento `15/15` `simnpr`, `B13011`, `DIRECT_OBSERVATION`)
+
+| Serie `simnpr` (`task` ID, quota) | Finestra propria | Validi (`%`) | Vuote / Gap max | Zeri (`0.0`) | Media / Max (`mm/g`) | Pettitt (`>= 95%`) | `TEMPORAL_COVERAGE_STATUS` / Note |
+| --- | --- | --- | --- | ---: | --- | --- | --- |
+| **Villa Minozzo** (`21653949`, `704 m`) | `2004–2025` (`8.036` gg) | `8.026` (`99,876%`) | `10` / `3` gg | `5.391` | `2,76` / `116,6` | `p = 1,0000` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` |
+| **Ligonchio** (`e2f85bfe`, `900 m`) | `2004–2025` (`8.036` gg) | `8.001` (`99,564%`) | `35` / `19` gg | `4.918` | `4,86` / `180,6` | `p = 0,6040` (`21/22` anni, `1` escl.) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` |
+| **Farneta** (`ed613105`, `703 m`) | `2004–2025` (`8.036` gg) | `8.022` (`99,826%`) | `14` / `7` gg | `5.068` | `2,75` / `124,2` | `p = 1,0000` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` |
+| **Febbio** (`a303dfed`, `1.148 m`) | `2004–2025` (`8.036` gg) | `8.016` (`99,751%`) | `20` / `9` gg | `4.405` | `4,92` / `186,8` | `p = 0,3471` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` |
+| **Ospitaletto** (`c7787060`, `1.150 m`) | `2004–2025` (`8.036` gg) | `8.024` (`99,851%`) | `12` / `5` gg | `4.509` | `6,06` / `221,8` | `p = 0,3689` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` · `1` estremo `>= 200 mm` da rivedere |
+| **Frassinoro 0** (`3a7abcbe`, `1.091 m`) | `2004–2023` (`7.305` gg) | `6.920` (`94,730%`) | `385` / `365` gg (`2023`) | `4.535` | `2,99` / `119,8` | `p = 0,6024` (`19` anni, `2023` escl.) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` *(fine nominale `2023-01-01`)* |
+| **Piandelagotti** (`e585dc56`, `1.219 m`) | `2004–2025` (`8.036` gg) | `7.996` (`99,502%`) | `40` / `38` gg | `4.190` | `4,80` / `162,6` | `p = 0,4004` (`21/22` anni, `1` escl.) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` |
+| **Polinago** (`0c81f731`, `754 m`) | `2004–2025` (`8.036` gg) | `8.025` (`99,863%`) | `11` / `8` gg | `5.234` | `2,53` / `147,4` | `p = 1,0000` (`22/22` anni) | `QUANTITATIVE_COVERAGE_ADMISSIBLE` |
+
+### 10.2 Audit individuale sulle finestre proprie (Ondata 6–7: completamento `11/11` `idrtl9`, `B13226`, `OFFICIAL_DERIVED_PRODUCT`)
+
+| Serie `idrtl9` (`task` ID, quota) | Finestra propria | Validi (`%`) | Vuote / Gap max | Zeri (`0.0`) | Media / Mediana / Max (`m³/s`) | Pettitt (`>= 95%`) | `TEMPORAL_COVERAGE_STATUS` / Note |
+| --- | --- | --- | --- | ---: | --- | --- | --- |
+| **Pioppa** (`b995ccb1`, `32 m`) | `2004–2023` (`7.305` gg) | `6.937` (`94,962%`) | `368` / `365` gg (`2019`) | `52` | `23,97` / `10,14` / `381,10` | `p = 1,0000` (`19` anni, `1` escl.) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` · zeri da verificare |
+| **Rubiera SS9** (`b8a25b9a`, `57 m`) | `2004–2023` (`7.305` gg) | `5.817` (`79,630%`) | `1.488` / `730` gg (`2013–2014`) | **`847`** | `23,61` / `14,11` / `525,85` | `p = 1,0000` (`12` anni, `8` escl.) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` · `847` zeri da verificare |
+| **Rossenna** (`07d3e33a`, `250 m`) | `2004–2023` (`7.305` gg) | `6.568` (`89,911%`) | `737` / `365` gg (`2005`) | `46` | `1,86` / `0,54` / `111,95` | `p = 0,0599` (`18` anni, `2` escl.) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` · zeri da verificare |
+| **Ponte Cavola** (`ac5b0ba6`, `367 m`) | `2004–2023` (`7.305` gg) | `5.652` (`77,372%`) | `1.653` / `730` gg (`2017–2018`) | **`0`** | `7,14` / `4,50` / `116,85` | `p = 0,7253` (`13` anni, `7` escl.) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` |
+| **Gatta** (`5aa92718`, `397 m`) | `2004–2023` (`7.305` gg) | `4.447` (`60,876%`) | `2.858` / `1.461` gg (`2016–2019`) | `1` | `4,09` / `2,19` / `112,08` | `p = 0,6944` (`11` anni, `9` escl.) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` |
+| **Ca' de Caroli** (`1471169a`, `98 m`) | `2004–2023` (`7.305` gg) | `2.554` (`34,962%`) | `4.751` / `3.287` gg (`2015–2023`) | `214` | `1,59` / `0,62` / `116,52` | `INSUFFICIENT_YEARS` (`6` anni) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` *(serie storica breve)* |
+| **Ponte Dolo** (`3aa87b8e`, `339 m`) | `2004–2023` (`7.305` gg) | `2.192` (`30,007%`) | `5.113` / `3.287` gg (`2011–2019`) | `311` | `4,11` / `1,13` / `112,93` | `INSUFFICIENT_YEARS` (`6` anni) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` *(serie storica breve)* |
+| **Gatta Secchiello** (`ca18e541`, `396 m`) | `2004–2023` (`7.305` gg) | `1.096` (`15,003%`) | `6.209` / `5.478` gg (`2009–2023`) | `1` | `0,89` / `0,66` / `14,14` | `INSUFFICIENT_YEARS` (`3` anni) | `INSUFFICIENT_TEMPORAL_COVERAGE_FOR_TARGET_WINDOW` *(serie storica breve)* |
+
+### 10.3 Sintesi di chiusura acquisizione operativa Secchia (Gate 1.2 ancora aperto)
+- **Rete pluviometrica `simnpr` (`15/15` acquisiti):** **`12/15`** stazioni superano la soglia di copertura temporale (`>= 99,4%` su `2004–2025`, con gap max `<= 38` gg); **`3/15`** presentano lacune pluriennali (`Ca' de Caroli`, `S. Valentino`, `Frassinoro 0` terminata al `2022-12-31`); **`3/15`** stazioni di crinale (`Civago`, `Collagna`, `Ospitaletto`) mostrano ciascuna `1` evento `>= 200 mm/g` coerente con l'orografia appenninica ma segnalato per revisione diagnostica.
+- **Rete idrometrica portate `idrtl9` (`11/11` acquisite):** nessuna sezione è esente da riserve su `2004–2023/2025` — `Lugo` ha copertura `99,589%` ma `271` zeri anomali dal luglio `2022`; `Pioppa`, `Ponte Alto`, `Ponte Bacchello`, `Rossenna`, `Rubiera SS9`, `Ponte Cavola` e `Gatta` presentano da `1` a `9` anni interi vuoti (oltre a `847` zeri su `Rubiera SS9`); `Ca' de Caroli`, `Ponte Dolo` e `Gatta Secchiello` coprono solo `3–6` anni completi.
+- **Governance immutata:** la completezza dell'acquisizione (`128/128` manifest verificati su disco) **non** promuove alcuna serie a validazione metrologica o scientifica (`STATION_METADATA_VALIDATED: false`, `dataset_verified = 0/22`, `scientific_data_or_model_approved = false`, Linea A congelata su `963dedd`).
+
+

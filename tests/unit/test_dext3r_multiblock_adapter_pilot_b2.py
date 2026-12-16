@@ -215,16 +215,24 @@ def test_all_dext3r_zip_csv_manifest_pairs_chain_and_epistemic_consistency() -> 
     """Verify every Dext3r ZIP/CSV manifest pair in data/raw/.../dext3r for SHA-256 chain & epistemic rules."""
     zip_manifests = sorted(DEXT3R_RAW_DIR.glob("dexter-*.zip.manifest.json"))
     csv_manifests = sorted(DEXT3R_RAW_DIR.glob("dexter-*.csv.manifest.json"))
-    assert len(zip_manifests) == len(csv_manifests) >= 11
+    assert len(zip_manifests) == len(csv_manifests) >= 27
 
     zip_by_req = {p.name.removeprefix("dexter-").removesuffix(".zip.manifest.json"): p for p in zip_manifests}
     csv_by_req = {p.name.removeprefix("dexter-").removesuffix(".csv.manifest.json"): p for p in csv_manifests}
     assert set(zip_by_req) == set(csv_by_req)
 
+    seen_series: set[tuple[str, str]] = set()
+    network_counts: dict[str, int] = {}
+
     for req, zm_path in sorted(zip_by_req.items()):
         cm_path = csv_by_req[req]
         zm = json.loads(zm_path.read_text(encoding="utf-8"))
         cm = json.loads(cm_path.read_text(encoding="utf-8"))
+
+        series_key = (zm["station_id"], zm["variable_id"])
+        assert series_key not in seen_series, f"Duplicate Dext3r series manifest for {series_key}"
+        seen_series.add(series_key)
+        network_counts[zm["network"]] = network_counts.get(zm["network"], 0) + 1
 
         assert cm["parent_archive_sha256"] == zm["sha256"]
         assert cm["parent_archive_filename"] == zm["original_filename"] == f"dexter-{req}.zip"
@@ -266,6 +274,11 @@ def test_all_dext3r_zip_csv_manifest_pairs_chain_and_epistemic_consistency() -> 
             assert prov.csv_verified_against_manifest is True
             assert prov.parent_zip_verified_against_manifest is True
             assert prov.parent_archive_sha256_link_verified is True
+
+    # Full Secchia operational catalog: 15/15 simnpr + 11/11 idrtl9 + >=1 idrost control
+    assert network_counts.get("simnpr") == 15
+    assert network_counts.get("idrtl9") == 11
+    assert network_counts.get("idrost", 0) >= 1
 
 
 def test_multiblock_verbatim_raw_text_unforgeable_provenance_and_parent_zip_checks(

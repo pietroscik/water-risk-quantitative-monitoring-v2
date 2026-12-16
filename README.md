@@ -2,12 +2,12 @@
 
 Nuova implementazione pulita, empirica e riproducibile per la misurazione quantitativa del rischio idrico in Italia a partire da fonti ufficiali, separata dal repository congelato `v1` (`https://github.com/pietroscik/water-risk-quantitative-monitoring.git`).
 
-> **Stato corrente (aggiornato al 15/12/2026):** **Fase 0 chiusa (`phase_0_approved: true`); Fase 1 in corso con acquisizione empirica attiva (`96` manifest `SHA-256` versionati, `0` binari in Git; `dataset_verified = 0/22`; `scientific_data_or_model_approved: false`; `STATION_METADATA_VALIDATED: false`).**
+> **Stato corrente (aggiornato al 16/12/2026):** **Fase 0 chiusa (`phase_0_approved: true`); Fase 1 in corso con acquisizione empirica attiva (`128` manifest `SHA-256` versionati, `0` binari in Git; `dataset_verified = 0/22`; `scientific_data_or_model_approved: false`; `STATION_METADATA_VALIDATED: false`).**
 >
 > - **Coppia pilota confermata (Opzione 3):** **Secchia (`ITB`, `CODBAC 001086`)** + **Ombrone Grossetano a Sasso d'Ombrone (`ITC`, `TOS01005791`)**; **Sele (`ITF`)** sospeso in stato `pending_institutional_data`.
 > - **Linea A (Contratti semantici e GIS):** congelata su **`963dedd`** (`72` manifest di freeze Phase 1 immutabili).
 > - **Linea B1 (Ombrone — SIR Toscana):** `14` serie giornaliere + `2` documenti pubblici SIR (`dbbd599`); richiesta formale metadati inviata al SIR Toscana (`15/12/2026`); validazione metrologica aperta.
-> - **Linea B2 (Secchia — ARPAE Dext3r):** `11` serie reali (`22` manifest ZIP+CSV) acquisite e auditate con l'adapter multi-blocco v3 (`ee0f2f3`, `6ce4ba6`); richiesta formale metadati inviata ad ARPAE-SIMC (`15/12/2026`); Gate 1.2 ancora aperto.
+> - **Linea B2 (Secchia — ARPAE Dext3r):** **`27` serie reali (`54` manifest ZIP+CSV)** acquisite e auditate con l'adapter multi-blocco v3 (`15/15` pluviometri `simnpr`, `11/11` portate `idrtl9`, `1` controllo storico `Baiso idrost`); richiesta formale metadati inviata ad ARPAE-SIMC (`15/12/2026`); Gate 1.2 ancora aperto.
 > - Nessun modello statistico, simulazione, `AAL`, `VaR`, `TVaR` o aggregazione multirischio è implementato o autorizzato prima della validazione scientifica dei dati reali.
 
 ## Principi non negoziabili
@@ -29,7 +29,7 @@ Nuova implementazione pulita, empirica e riproducibile per la misurazione quanti
   - [Protocollo e Registro di Audit `v1 → v2`](docs/methodology/v1_audit_triage_protocol.md)
   - [Dizionario Dati Canonico](docs/data_dictionary/core_schema.md)
 - **Fase 1 — Audit e baseline:**
-  - [Riepilogo Stato Fase 1 (`96` manifest)](docs/phase1_feasibility_summary.md)
+  - [Riepilogo Stato Fase 1 (`128` manifest)](docs/phase1_feasibility_summary.md)
   - [Freeze Tecnico Phase 1 (`72` manifest baseline)](docs/audits/PHASE1_TECHNICAL_FREEZE_2026-12-08.md)
   - [Consolidamento Semantico Gate 1.3 — Linea A (`963dedd`)](docs/audits/PHASE1_GATE13_SEMANTIC_CONSOLIDATION.md)
   - [Baseline Linea B — Ombrone B1 & Secchia B2](docs/audits/PHASE1_LINEAB_B1_OMBRONE_AND_B2_SECCHIA_STATUS.md)

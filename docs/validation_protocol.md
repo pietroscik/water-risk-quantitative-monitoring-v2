@@ -14,16 +14,16 @@ Questo documento definisce i criteri oggettivi e verificabili necessari per prom
 **Condizioni registrate:**
 - [x] Approvazione di `docs/methodology/architectural_spec_v2.md` (tassonomia epistemica a 5 livelli, gerarchia relazionale `regione / distretto / bacino / sottobacino`, 7 distretti vigenti vs. `ITD` storico, crosswalk con supporto variabile-specifico e verifica MAUP).
 - [x] Audit `v1` completato e archiviato in `docs/methodology/v1_audit_triage_protocol.md` (con `v1` congelato e intatto).
-- [x] Scelta formale del perimetro pilota: **Opzione 3** (`selected_option: 3`, candidati **Secchia (`ITB`)** e **Sele (`ITF`)** in stato `pending_data_feasibility`).
+- [x] Scelta formale del perimetro pilota: **Opzione 3** (`selected_option: 3`), inizialmente candidata su Secchia (`ITB`) e Sele (`ITF`) in Fase 0 e successivamente allineata in Fase 1 (`config/geography.yaml`) sulla coppia attiva **Secchia (`ITB`)** e **Ombrone Grossetano a Sasso d'Ombrone (`ITC`)**, con **Sele (`ITF`)** sospeso in stato `pending_institutional_data`.
 - [x] Decisione registrata sulle 3 fonti integrative (`EXP_ADE_CATASTO_2025`, `VAL_COPERNICUS_EMS`, `GEO_INGV_TINITALY_10M`).
 - [x] Workflow CI GitHub Actions (`.github/workflows/phase_gates.yml`) creato e suite locale verde in ambiente isolato pulito (`Python 3.13.5`).
-- [ ] **Verifica remota CI pendente al primo push autorizzato:** esecuzione effettiva su GitHub Actions verde su **Python 3.11, 3.12 e 3.13**.
+- [x] **Verifica remota CI completata su `main`:** esecuzione effettiva su GitHub Actions verde su **Python 3.11, 3.12 e 3.13** (gate `check_phase0_gates.py`, `pytest`, `ruff`).
 
 ---
 
 ## Gate 1 → Fase 2 (Gate di Fattibilità delle Fonti e Acquisizione riproducibile)
 
-Nessuna fonte passa a `dataset_verified: true` semplicemente perché il download termina senza errori. Ogni fonte pertinente ai sottobacini candidati (**Secchia `ITB`** e **Sele `ITF`**) deve attraversare i 7 controlli del Gate di Fattibilità:
+Nessuna fonte passa a `dataset_verified: true` semplicemente perché il download termina senza errori. Ogni fonte pertinente ai sottobacini pilota attivi (**Secchia `ITB`** e **Ombrone Grossetano `ITC`**; con **Sele `ITF`** sospeso in stato `pending_institutional_data`) deve attraversare i 7 controlli del Gate di Fattibilità, governati dal **modello a quattro assi** (`src/water_risk/governance/dataset_status.py`: `DATA_ACQUISITION_STATUS`, `DATA_QUALITY_STATUS`, `SCIENTIFIC_USE_STATUS`, `MODEL_APPROVAL_STATUS`), che impedisce promozioni implicite dall'integrità SHA-256 o dalla sola copertura quantitativa alla validazione metrologica o all'autorizzazione scientifica:
 
 1. **URL diretto e modalità di accesso** verificati (distinguendo `portal_probed` da endpoint dati machine-readable).
 2. **Download effettivo e riproducibile** del dataset (`verification_stage: downloaded`).
@@ -72,7 +72,7 @@ Ogni driver deve superare **separatamente** i propri test empirici prima di qual
 | Alluvione fluviale | `OFFICIAL_DERIVED_PRODUCT` | Riconciliazione superfici P3/P2/P1 mutuamente esclusive rispetto ai totali ufficiali IdroGEO (scarto $< 1\%$) |
 | Alluvione pluviale | `OFFICIAL_DERIVED_PRODUCT` | Confronto quantili estremi ERA5-Land vs. stazioni SCIA/ARPA sul perimetro pilota (bias e correlazione documentati) |
 | Siccità meteorologica | `MODELLED_INDICATOR` | Verifica coerenza SPI/SPEI su anni siccitosi noti (2003, 2017, 2022) e confronto con EDO |
-| Siccità idrologica | `DIRECT_OBSERVATION` | Verifica deficit di portata su serie storiche idrometriche ARPA (copertura stazioni e gap espliciti) |
+| Siccità idrologica | `OFFICIAL_DERIVED_PRODUCT` / `MODELLED_INDICATOR` | Verifica deficit di portata su serie storiche idrometriche ARPA/SIR (portata giornaliera da scala di deflusso = `OFFICIAL_DERIVED_PRODUCT`, non `DIRECT_OBSERVATION`; copertura stazioni, gap e validità delle scale di deflusso espliciti) |
 | Stress idrico cronico | `MODELLED_INDICATOR` | Riconciliazione BIGBANG/WEI+ ISPRA per distretto e confronto diagnostico con WRI Aqueduct 4.0 |
 | Esposizione economica | `STATISTICAL_ESTIMATE` | Riconciliazione unità locali/addetti ASIA e popolazione rispetto ai totali ISTAT (scarto $< 0.5\%$); copertura zone OMI documentata |
 | Vulnerabilità | `MODELLED_INDICATOR` | Verifica classi copertura del suolo (CORINE/ISPRA) e dichiarazione esplicita della natura modellistica delle curve JRC |
@@ -94,6 +94,6 @@ Ogni driver deve superare **separatamente** i propri test empirici prima di qual
 
 **Condizioni obbligatorie:**
 - [ ] Soglie minime di copertura per la pubblicazione **nazionale** (`config/model_config.yaml`): LAU $\ge 95\%$, popolazione $\ge 98\%$, $7/7$ distretti vigenti (`ITA`, `ITB`, `ITC`, `ITE`, `ITF`, `ITG`, `ITH`), $\ge 30$ anni per serie climatologiche.
-- [ ] Soglie minime per validazione **Area Pilota (Opzione 3 — due sottobacini in due distretti)**: LAU $\ge 98\%$, popolazione $\ge 99\%$, $\ge 2$ distretti (`ITB` e `ITF`), $\ge 20$ anni.
+- [ ] Soglie minime per validazione **Area Pilota (Opzione 3 — due sottobacini in due distretti)**: LAU $\ge 98\%$, popolazione $\ge 99\%$, $\ge 2$ distretti (`ITB` e `ITC`, con `ITF` Sele sospeso `pending_institutional_data`), $\ge 20$ anni.
 - [ ] Riproducibilità end-to-end verificata entro tolleranza (`rtol=1e-9, atol=1e-12`).
 - [ ] Backtesting su eventi storici documentati e sensitivity analysis sui parametri non osservabili.
