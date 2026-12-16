@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-16T17:15:16Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_bigbang_indice_runoff_1951_2022_xlsx",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "governance_scope_note": "Official ISPRA BIGBANG national/district hydrological indicator table. Acquired for Phase 1 chronic water stress benchmarking; NOT scientifically approved.",
+  "license": "CC-BY-4.0_SISTAN",
+  "local_rel_path": "data/raw/phase1_national_indicators/ispra_bigbang/IndiceRunoff_1951-2022.xlsx",
+  "original_filename": "IndiceRunoff_1951-2022.xlsx",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "1951-01-01..2022-12-31",
+  "sha256": "a8ce710c885b9c1887d8d80c76870377ad921b099cb50e9f1a5d8dcec05c20a8",
+  "size_bytes": 19660,
+  "source_host": "www.isprambiente.gov.it",
+  "source_id": "HAZ_STRESS_BIGBANG",
+  "transformations": [],
+  "url": "https://www.isprambiente.gov.it/pre_meteo/idro/BIGBANG/Indicatori_CC/IndiceRunoff_1951-2022.xlsx",
+  "version": "ISPRA_BIGBANG_Indicatori_CC_1951_2022"
+}

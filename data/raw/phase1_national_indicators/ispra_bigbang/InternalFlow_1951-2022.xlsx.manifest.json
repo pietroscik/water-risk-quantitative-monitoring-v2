@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-16T17:15:16Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "ispra_bigbang_internal_flow_1951_2022_xlsx",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "governance_scope_note": "Official ISPRA BIGBANG national/district hydrological indicator table. Acquired for Phase 1 chronic water stress benchmarking; NOT scientifically approved.",
+  "license": "CC-BY-4.0_SISTAN",
+  "local_rel_path": "data/raw/phase1_national_indicators/ispra_bigbang/InternalFlow_1951-2022.xlsx",
+  "original_filename": "InternalFlow_1951-2022.xlsx",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "1951-01-01..2022-12-31",
+  "sha256": "dfa1e5d2b17f15addaa3c8f065e4219c962fb93309a4d89e5f3daa8f365e59e7",
+  "size_bytes": 17709,
+  "source_host": "www.isprambiente.gov.it",
+  "source_id": "HAZ_STRESS_BIGBANG",
+  "transformations": [],
+  "url": "https://www.isprambiente.gov.it/pre_meteo/idro/BIGBANG/Indicatori_CC/InternalFlow_1951-2022.xlsx",
+  "version": "ISPRA_BIGBANG_Indicatori_CC_1951_2022"
+}

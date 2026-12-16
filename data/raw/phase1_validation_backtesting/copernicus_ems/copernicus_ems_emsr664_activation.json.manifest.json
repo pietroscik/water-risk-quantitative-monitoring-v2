@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-16T17:15:17Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "copernicus_ems_emsr664_activation_json",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "governance_scope_note": "Copernicus EMS Rapid Mapping activation metadata (May 2023 Emilia-Romagna flood). Strictly for event backtesting/validation ONLY; prohibited for frequency or return-period estimation.",
+  "license": "Copernicus-EMS-Open",
+  "local_rel_path": "data/raw/phase1_validation_backtesting/copernicus_ems/copernicus_ems_emsr664_activation.json",
+  "original_filename": "copernicus_ems_emsr664_activation.json",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "2023-05-16..2023-05-31",
+  "sha256": "2d9ad070dab4cb7bd7f39aab1d2c3c553eeea84a979364308f98e0de28efa630",
+  "size_bytes": 655,
+  "source_host": "mapping.emergency.copernicus.eu",
+  "source_id": "VAL_COPERNICUS_EMS",
+  "transformations": [],
+  "url": "https://mapping.emergency.copernicus.eu/activations/api/activations/EMSR664/",
+  "version": "CEMS_RapidMapping_EMSR664"
+}

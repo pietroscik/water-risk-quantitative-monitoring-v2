@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-16T17:15:17Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "copernicus_ems_emsr359_activation_json",
+  "epistemic_class": "OFFICIAL_DERIVED_PRODUCT",
+  "governance_scope_note": "Copernicus EMS Rapid Mapping activation metadata (May 2019 Emilia-Romagna / Secchia (Modena) flood). Strictly for event backtesting/validation ONLY; prohibited for frequency or return-period estimation.",
+  "license": "Copernicus-EMS-Open",
+  "local_rel_path": "data/raw/phase1_validation_backtesting/copernicus_ems/copernicus_ems_emsr359_activation.json",
+  "original_filename": "copernicus_ems_emsr359_activation.json",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "2019-05-13..2019-05-20",
+  "sha256": "0b087c5b9e28dce5691d08500567e1fd79890a3f1784dee8e388075d469b0fd5",
+  "size_bytes": 351,
+  "source_host": "mapping.emergency.copernicus.eu",
+  "source_id": "VAL_COPERNICUS_EMS",
+  "transformations": [],
+  "url": "https://mapping.emergency.copernicus.eu/activations/api/activations/EMSR359/",
+  "version": "CEMS_RapidMapping_EMSR359"
+}
