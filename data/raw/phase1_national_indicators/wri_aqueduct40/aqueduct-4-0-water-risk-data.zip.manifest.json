@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-18T20:23:24Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "wri_aqueduct_4_0_water_risk_data_zip",
+  "epistemic_class": "MODELLED_INDICATOR",
+  "governance_scope_note": "Official WRI Aqueduct 4.0 global water risk package (HydroBASINS L6). Strictly benchmark_only_both_pilots (diagnostic comparison vs ISPRA BIGBANG); NOT scientifically approved for calibration or loss modeling.",
+  "license": "CC-BY-4.0",
+  "local_rel_path": "data/raw/phase1_national_indicators/wri_aqueduct40/aqueduct-4-0-water-risk-data.zip",
+  "original_filename": "aqueduct-4-0-water-risk-data.zip",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "baseline_and_future_scenarios",
+  "sha256": "bd3ed2bce88d6ff1b89191632ad134a2436e1e1d49599382f23a04d513624fc3",
+  "size_bytes": 261527511,
+  "source_host": "files.wri.org",
+  "source_id": "HAZ_STRESS_AQUEDUCT",
+  "transformations": [],
+  "url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip",
+  "version": "WRI_Aqueduct_4.0"
+}

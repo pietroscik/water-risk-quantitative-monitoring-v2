@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-18T20:23:24Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "jrc_edo_spi12_v2_1_0_catalogue_json",
+  "epistemic_class": "MODELLED_INDICATOR",
+  "governance_scope_note": "Official JRC Data Catalogue metadata for EDO Standardized Precipitation Index JRC MARS 12-month (SPI-12 v2.1.0). Catalogues provenance, CRS, resolution, and distribution links; NOT scientifically approved.",
+  "license": "CC-BY-4.0",
+  "local_rel_path": "data/raw/phase1_national_indicators/copernicus_edo/jrc_edo_spi12_v2_1_0_catalogue.json",
+  "original_filename": "jrc_edo_spi12_v2_1_0_catalogue.json",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "1981-present",
+  "sha256": "d2f019949c44c80bd74738b69be6e6150303db459ce0546862de4b6029507056",
+  "size_bytes": 21425,
+  "source_host": "data.jrc.ec.europa.eu",
+  "source_id": "HAZ_DROUGHT_EDO",
+  "transformations": [],
+  "url": "https://data.jrc.ec.europa.eu/api/3/action/package_show?id=281700e6-8bbf-40e0-b156-6f06cf720fd7",
+  "version": "JRC_EDO_SPI12_v2.1.0"
+}

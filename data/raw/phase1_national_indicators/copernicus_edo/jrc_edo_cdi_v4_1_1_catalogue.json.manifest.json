@@ -1,0 +1,19 @@
+{
+  "acquired_at_utc": "2026-12-18T20:23:25Z",
+  "data_origin": "empirical_official",
+  "dataset_id": "jrc_edo_cdi_v4_1_1_catalogue_json",
+  "epistemic_class": "MODELLED_INDICATOR",
+  "governance_scope_note": "Official JRC Data Catalogue metadata for EDO Combined Drought Indicator (CDI v4.1.1). Catalogues provenance, CRS, resolution, and distribution links; NOT scientifically approved.",
+  "license": "CC-BY-4.0",
+  "local_rel_path": "data/raw/phase1_national_indicators/copernicus_edo/jrc_edo_cdi_v4_1_1_catalogue.json",
+  "original_filename": "jrc_edo_cdi_v4_1_1_catalogue.json",
+  "post_download_verification": "size_and_sha256_reverified_on_disk",
+  "reference_period": "1981-present",
+  "sha256": "4b0e304a4b42634872de36ee699b43ca70773b65b5ee573198bea5010fb5a19b",
+  "size_bytes": 18559,
+  "source_host": "data.jrc.ec.europa.eu",
+  "source_id": "HAZ_DROUGHT_EDO",
+  "transformations": [],
+  "url": "https://data.jrc.ec.europa.eu/api/3/action/package_show?id=afa8a5ee-5473-439a-b062-ffdaedc38b2d",
+  "version": "JRC_EDO_CDI_v4.1.1"
+}
